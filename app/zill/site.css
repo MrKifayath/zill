@@ -1,0 +1,2099 @@
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  src: url('/zill/onest-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plex Mono';
+  font-weight: 500;
+  src: url('/zill/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --zink: #071d37;
+  --zcurve: cubic-bezier(0.2, 0.83, 0.22, 1);
+  --lemon: #abdafa;
+}
+body:has(.zill) {
+  background: #eef9ff;
+  scrollbar-width: none;
+}
+html:has(.zill) {
+  scrollbar-width: none;
+}
+/* The intro controls sit beside the dock, outside its scroll margin. */
+.zill .zBlock :is(a, button) {
+  scroll-margin-bottom: 88px;
+}
+html:has(.zill)::-webkit-scrollbar {
+  display: none;
+}
+.zill,
+.zDock,
+.zBrief {
+  color: var(--zink);
+  font:
+    460 clamp(14px, 1.16vw, 22px) / 1.36 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.zill :is(h1, h2, h3) {
+  font:
+    610 min(4.6vw, 7.6svh) / 1 Onest,
+    sans-serif;
+  letter-spacing: -0.061em;
+}
+.zill :is(button, a),
+.zDock :is(button, a) {
+  text-align: left;
+  letter-spacing: inherit;
+}
+.zill small {
+  font:
+    500 clamp(11px, 1vw, 18px) / 1.2 'Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.012em;
+}
+.zMark {
+  display: block;
+  background: currentColor;
+  mask: url('/zill/mark.svg') center/contain no-repeat;
+  width: clamp(48px, 4.2vw, 92px);
+  aspect-ratio: 214/119;
+}
+
+/* The project list grows upward from the pill, keeping the links in place. */
+.zDock {
+  position: fixed;
+  display: block;
+  inset: auto 0 max(20px, env(safe-area-inset-bottom));
+  margin: auto;
+  z-index: 35;
+  font:
+    550 14px 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.034em;
+  background: #f6fbfff5;
+  backdrop-filter: blur(18px) saturate(135%);
+  border-radius: 27px;
+  box-shadow:
+    0 0 0 1px #051a3512,
+    0 8px 28px #03112524,
+    inset 0 1px 1px white;
+
+  opacity: var(--dock-enter, 1);
+  translate: 0 calc(16px * (1 - var(--dock-enter, 1)));
+}
+.zBar {
+  padding: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 53px;
+}
+.zBar > :is(a, button) {
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 3.5%;
+  border-radius: 40px;
+  white-space: nowrap;
+  transition: background 0.24s;
+}
+.zBar > .zMark {
+  width: 39px;
+  margin-inline: 3.5%;
+  padding: 0;
+}
+.zBar > :is(a, button):hover {
+  background-color: #0428620d;
+}
+.zBar > .zMark:hover {
+  background: #094ecf;
+}
+.zBar > [aria-current],
+.zBar > [aria-expanded='true'] {
+  background: #d3e5fb;
+  color: #003bb3;
+}
+.zBar > .zTalk {
+  background: var(--zink);
+  color: white;
+  padding-inline: 4%;
+  gap: 11px;
+}
+.zBar > .zTalk:hover {
+  background: #034cd8;
+}
+/* One bottom-anchored shell. The controls retain their closed width. */
+.zDock {
+  --bar: 53px;
+  --closed: min(448px, 94vw);
+  --wide: min(550px, 94vw);
+  --rule: #0e33581a;
+  --hint: #506581;
+  --select: #d9ebff;
+  --accent: #074ab6;
+  width: var(--closed);
+  overflow: clip;
+  transition:
+    padding-top 0.48s cubic-bezier(0.5, 0, 0.2, 1),
+    width 0.42s var(--zcurve) 0.14s,
+    background-color 0.36s,
+    color 0.35s,
+    box-shadow 0.48s;
+}
+.zBar {
+  height: var(--bar);
+  width: var(--closed);
+  margin-inline: auto;
+}
+.zDock[data-open='true'] {
+  background-color: #f4f9fffa;
+  box-shadow:
+    0 20px 70px #081d3b33,
+    0 3px 12px #061d3412,
+    inset 0 0 0 1px #6988a630;
+  transition:
+    padding-top 0.62s cubic-bezier(0.56, 0, 0.12, 1),
+    width 0.5s var(--zcurve),
+    background-color 0.38s,
+    color 0.35s,
+    box-shadow 0.44s;
+}
+.zDock[data-menu='work'] {
+  padding-top: var(--workLinks);
+  width: var(--wide);
+}
+.zDock[data-menu='services'] {
+  padding-top: var(--servicesLinks);
+}
+.zDock[data-open='true'] .zBar > [aria-current]:not([aria-expanded='true'], .zMark) {
+  background: transparent;
+  color: inherit;
+}
+.zDock .zBar > button[aria-expanded='true']:hover {
+  background: #d3e5fb;
+  color: #003bb3;
+}
+.zDock[data-concept='index'][data-open='true'] .zBar > button:not([aria-expanded='true']):hover {
+  background: #ffffff1a;
+}
+.zDock button:hover {
+  opacity: 1;
+}
+.zMenu {
+  position: absolute;
+  inset: 0 0 var(--bar);
+  overflow: clip;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    visibility 0s 0.17s;
+}
+.zMenu:not([inert]) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.27s 0.1s;
+}
+.zTray {
+  width: var(--closed);
+  position: relative;
+  left: 50%;
+  translate: -50%;
+  max-height: calc(100dvh - var(--bar) - 58px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 11px;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--rule);
+}
+#workLinks .zTray {
+  width: var(--wide);
+}
+.zMenuHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 9px 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.zMenuHead a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  font: 620 18px/1.1 Onest;
+  letter-spacing: -0.055em;
+}
+.zMenuHead a + a {
+  font: 550 13px 'Inter Variable';
+  letter-spacing: -0.035em;
+}
+.zMenuHead a span {
+  color: var(--accent);
+}
+.zMenuHead a:hover {
+  color: var(--accent);
+}
+#servicesLinks .zMenuHead a {
+  width: 100%;
+  justify-content: space-between;
+}
+.zDirectory {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 12px;
+}
+.zList a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  position: relative;
+  min-height: 36px;
+  border-radius: 10px;
+  font: 530 15px/1.16 Onest;
+  letter-spacing: -0.035em;
+  transition:
+    background-color 0.21s,
+    color 0.21s;
+}
+.zList a:is(:hover, :focus-visible, [aria-current='page']),
+.zDock:not([data-concept]) #workLinks a[data-preview='true'] {
+  background-color: var(--select);
+  color: var(--accent);
+}
+@media (min-width: 591px) {
+  .zDock:not([data-concept]) #workLinks .zList {
+    position: relative;
+  }
+  .zDock:not([data-concept]) #workLinks .zList a {
+    background: transparent;
+  }
+  .zDock:not([data-concept]) #workLinks .zList:before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100% / var(--count));
+    background: var(--select);
+    border-radius: 10px;
+    translate: 0 calc(100% * var(--preview));
+    transition: translate 0.4s var(--zcurve);
+  }
+}
+.zMenu a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.zNo {
+  font: 500 10px 'Plex Mono';
+  letter-spacing: 0;
+  color: var(--hint);
+}
+.zGo {
+  margin-left: auto;
+  color: var(--hint);
+  transition: translate 0.32s var(--zcurve);
+}
+.zList a:is(:hover, :focus-visible) .zGo {
+  translate: 2px -2px;
+  color: inherit;
+}
+.zThumb,
+.zKind {
+  display: none;
+}
+#workLinks .zNo {
+  display: none;
+}
+#servicesLinks .zList a {
+  min-height: 44px;
+  font-size: 16px;
+}
+.zProof {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  margin-right: 3px;
+}
+.zProof > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #d2deed;
+}
+.zProof span {
+  position: absolute;
+  inset: 0;
+  background: center / cover;
+  transition: opacity 0.28s 0.06s;
+  opacity: 0;
+}
+.zProof span[data-visible='true'] {
+  opacity: 1;
+  z-index: 1;
+  transition: none;
+  animation: zProofIn 0.48s var(--zcurve);
+}
+@keyframes zProofIn {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: scale(1.065);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.zProof p {
+  font: 500 11px 'Plex Mono';
+  letter-spacing: -0.02em;
+  padding: 11px 1px 4px;
+  color: var(--hint);
+  animation: zLift 0.32s var(--zcurve);
+}
+.zMenu:not([inert]) .zList a {
+  animation: zEntry 0.5s var(--zcurve) calc(0.13s + var(--row) * 28ms) backwards;
+}
+.zMenu:not([inert]) .zProof {
+  animation: zEntry 0.59s var(--zcurve) 0.18s backwards;
+}
+@keyframes zEntry {
+  from {
+    opacity: 0;
+    translate: 0 15px;
+  }
+}
+.zDock[data-concept] .zProof {
+  display: none;
+}
+.zDock[data-concept] .zDirectory {
+  display: block;
+}
+
+/* Contact sheet */
+.zDock[data-concept='sheet'] {
+  --wide: min(646px, 94vw);
+}
+.zDock[data-concept='sheet'] #workLinks .zList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 7px;
+}
+.zDock[data-concept='sheet'] #workLinks .zList a {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  padding: 0 0 5px;
+  align-content: start;
+  background: transparent;
+}
+.zDock[data-concept='sheet'] .zThumb {
+  display: block;
+  aspect-ratio: 1.35;
+  width: 100%;
+  background: center/cover;
+  border-radius: 11px;
+  transition:
+    transform 0.5s var(--zcurve),
+    border-radius 0.5s;
+}
+.zDock[data-concept='sheet'] .zThumb ~ span:not(.zGo, .zNo, .zKind) {
+  padding-left: 3px;
+}
+.zDock[data-concept='sheet'] #workLinks .zGo {
+  display: none;
+}
+.zDock[data-concept='sheet'] .zList a:is(:hover, :focus-visible) .zThumb {
+  transform: scale(0.94);
+  border-radius: 18px;
+}
+.zDock[data-concept='sheet'] #workLinks:not([inert]) .zList a {
+  animation-name: zTileIn;
+  animation-duration: 0.56s;
+}
+@keyframes zTileIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+    clip-path: inset(28% 0 0 round 18px);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+/* Ink index */
+.zDock[data-concept='index'] {
+  --wide: var(--closed);
+}
+.zDock[data-concept='index'][data-open='true'] {
+  background: #071932fa;
+  color: #f1f9ff;
+  --hint: #a4bcdb;
+  --accent: #b8e5ff;
+  --rule: #d4e9ff25;
+  --select: #203959;
+}
+.zDock[data-concept='index'][data-open='true'] .zTalk {
+  background: #e3f4ff;
+  color: #091c36;
+}
+.zDock[data-concept='index'] #workLinks .zNo {
+  display: block;
+}
+.zDock[data-concept='index'] #workLinks .zList a {
+  min-height: 42px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.zDock[data-concept='index'] #workLinks .zList a:last-child {
+  border: 0;
+}
+.zDock[data-concept='index'] .zKind {
+  display: block;
+  margin-left: auto;
+  color: var(--hint);
+  font: 450 12px 'Inter Variable';
+  letter-spacing: -0.025em;
+}
+.zDock[data-concept='index'] .zGo {
+  margin-left: 4px;
+}
+.zDock[data-concept='index'] #servicesLinks .zGo {
+  margin-left: auto;
+}
+.zDock[data-concept='index'] .zMenu:not([inert]) .zList a {
+  animation-name: zLineIn;
+  animation-delay: calc(0.3s - var(--row) * 24ms);
+}
+@keyframes zLineIn {
+  from {
+    clip-path: inset(100% 0 0);
+    translate: 0 8px;
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-width: 590px) {
+  .zMenuHead {
+    margin-inline: 6px;
+  }
+  .zMenuHead a {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .zMenuHead a + a {
+    font-size: 12px;
+  }
+  .zDock:not([data-concept]) .zDirectory {
+    display: block;
+  }
+  .zDock:not([data-concept]) .zProof {
+    display: none;
+  }
+  .zDock:not([data-concept]) .zThumb {
+    display: block;
+    width: 42px;
+    height: 32px;
+    background: center/cover;
+    border-radius: 6px;
+  }
+  .zDock:not([data-concept]) #workLinks .zList a {
+    min-height: 44px;
+    padding-left: 5px;
+  }
+  .zDock[data-concept='sheet'] #workLinks .zList {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 9px;
+  }
+  .zDock[data-concept='sheet'] .zThumb {
+    aspect-ratio: auto;
+    height: clamp(61px, 11svh, 104px);
+  }
+  .zDock[data-concept='index'] .zKind {
+    font-size: 10px;
+  }
+  .zDock[data-concept='index'] .zList a {
+    gap: 6px;
+    padding: 0 5px;
+  }
+  .zDock[data-concept='index'] #workLinks .zList a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .zDock[data-concept='index'] .zKind {
+    display: none;
+  }
+}
+
+.zill canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.zill canvas[data-ready] {
+  opacity: 1;
+}
+.zHero,
+.zRail {
+  height: 100svh;
+  min-height: 365px;
+  overflow: hidden;
+  isolation: isolate;
+}
+#home {
+  height: 237svh;
+}
+.zOpening #work {
+  margin-top: -100svh;
+  position: relative;
+  isolation: isolate;
+}
+.zHero {
+  --mark-width: min(61vw, 82.5svh);
+  --mark-rise: 2.2svh;
+  /* Project the centre of the double-l cut onto the gradient normal. */
+  --join: calc(50% + 0.176 * var(--mark-width) - 0.841 * var(--mark-rise));
+  position: sticky;
+  top: 0;
+  background: linear-gradient(
+    147.25deg,
+    #c5e8ff 20%,
+    #f4f9fa calc(var(--join) - 1%),
+    #fff var(--join),
+    #c1e5fa calc(var(--join) + 1%),
+    #8acdfb 79%
+  );
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+/* The first paint precedes hydration. Keep the complete static wordmark
+   from flashing before the first masked letter. Fail open if JS stalls. */
+@keyframes zWaiting {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (scripting: enabled) {
+  html:not([data-reduced-motion]) .zHero:not([data-started]) :is(.zMark, h1, .zBase),
+  html:not([data-reduced-motion]) .zill:has(.zHero:not([data-started])) + .zDock {
+    animation: zWaiting 0.25s 2.2s backwards;
+  }
+}
+.zHero:not([data-started]) {
+  background: linear-gradient(
+    147.25deg,
+    #c5e8ff 25%,
+    #f4f9fa calc(var(--join) - 2%),
+    white var(--join),
+    #caebff 90%
+  );
+}
+.zHero:not(:has(canvas[data-ready])) {
+  cursor: auto;
+}
+.zHero canvas:not([data-ready]) ~ .zBase .zHold {
+  visibility: hidden;
+}
+.zHero .zMark {
+  position: absolute;
+  width: var(--mark-width);
+  left: 50%;
+  top: calc(50% - var(--mark-rise));
+  translate: -50% -50%;
+  background: linear-gradient(147.25deg, #042638 67.1%, #1f70e0 67.8%, #063c9b 75%);
+}
+@media (max-aspect-ratio: 93/100) {
+  .zHero {
+    --mark-width: 82vw;
+    --mark-rise: 4svh;
+  }
+}
+.zHero canvas[data-ready] + .zMark {
+  display: none;
+}
+.zHero h1 {
+  position: absolute;
+  inset: auto var(--edge) max(16%, 103px);
+  text-align: center;
+  font:
+    470 clamp(16px, 1.5vw, 28px) / 1.18 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow: clip;
+  padding-block: 0.12em;
+  margin-bottom: -0.12em;
+}
+.zBase {
+  position: absolute;
+  inset: auto var(--edge) max(11.3%, 87px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.zBase a {
+  justify-self: start;
+  white-space: nowrap;
+}
+.zBase .zHold {
+  grid-column: 2;
+  justify-self: center;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .zBase a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .zBase a {
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    min-height: 42px;
+    font-size: 19px;
+  }
+}
+@media (min-width: 961px) {
+  .zHero h1 {
+    bottom: max(17%, 132px);
+  }
+}
+
+.zHero .zBase > * {
+  --lift: 11px;
+  transition: none;
+  opacity: calc(var(--enter, 1) * (1 - var(--exit, 0)));
+  transform: translateY(calc(var(--lift) * (1 - var(--enter, 1)) - 14px * var(--exit, 0)));
+}
+.zHero .zMask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding: 0.08em;
+  margin: -0.08em;
+}
+.zHero .zPhrase {
+  white-space: nowrap;
+}
+.zHero .zWord {
+  display: block;
+  transform-origin: left bottom;
+  transform: translateY(calc(118% * (1 - var(--enter, 1)) - 125% * var(--exit, 0)))
+    rotate(calc(3deg * (1 - var(--enter, 1))));
+}
+.zBase > * {
+  position: relative;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+.zBase a:after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  inset-inline: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 0.36s var(--zcurve);
+}
+.zBase a:is(:hover, :focus-visible):after {
+  scale: 1 1;
+}
+.zHold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  touch-action: none;
+}
+.zHold:before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  border: 1px solid;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    currentColor calc(23% + 77% * var(--press, 0)),
+    transparent calc(31% + 77% * var(--press, 0))
+  );
+  transform: scale(calc(1 - 0.13 * var(--press, 0)));
+}
+.zHold:is(:hover, :focus-visible):before {
+  box-shadow: 0 0 0 4px #0e519417;
+}
+.zRail {
+  position: relative;
+  color: white;
+  touch-action: pan-y;
+  user-select: none;
+}
+.zRail:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #021330 url('/zill/glass-2560.webp') center/cover;
+  clip-path: inset(var(--crest, -55%) -6% 0 round 50% 50% 0 0 / 18svh 18svh 0 0);
+}
+.zRail:after {
+  content: '';
+  position: absolute;
+  inset: var(--crest, -55%) -6% auto;
+  height: 36%;
+  border-radius: 50%;
+  box-shadow:
+    0 -1vh 3vh #475aff,
+    inset 0 1vh 1vh #fff,
+    inset 0 3vh 3vh cyan,
+    inset 0 8vh 6vh #1438ff;
+  mask-image: linear-gradient(black 18%, transparent 80%);
+  pointer-events: none;
+}
+.zRail:has(canvas[data-ready]):before,
+.zRail:has(canvas[data-ready]):after {
+  display: none;
+}
+.zRailTop,
+.zCaption {
+  position: absolute;
+  inset-inline: var(--edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: var(--arrive, 1);
+  z-index: 2;
+}
+.zRailTop {
+  top: 6%;
+  opacity: var(--intro, 1);
+  clip-path: inset(0 0 calc(105% * (1 - var(--intro, 1))) 0);
+  transform: translateY(calc(-24px * (1 - var(--intro, 1))));
+}
+.zRailTop h2 {
+  font-size: clamp(21px, 2.2vw, 44px);
+  letter-spacing: -0.05em;
+  font-weight: 550;
+}
+.zCaption {
+  bottom: max(11%, 92px);
+  align-items: end;
+  transform: translateY(calc(56px * (1 - var(--arrive, 1))));
+}
+.zCaption > div:first-child {
+  clip-path: inset(calc(102% * (1 - var(--arrive, 1)) - 5px) -8px -8px);
+}
+.zControls {
+  visibility: var(--controls, hidden);
+  opacity: var(--control-opacity, 1);
+  transform: translateY(calc(10px * (1 - var(--control-opacity, 1))));
+}
+.zCounter,
+.zControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.zCounter i {
+  width: 72px;
+  height: 1px;
+  background: #fff5;
+}
+.zCounter span {
+  display: block;
+  width: 20%;
+  height: 1px;
+  background: white;
+  transition: transform 0.4s var(--zcurve);
+}
+.zCaption .zTitle {
+  display: block;
+  font: 620 min(7.4vw, 11.5svh) / 1.06 Onest;
+  letter-spacing: -0.075em;
+  margin-top: 1.1svh;
+  animation: zLift 0.45s var(--zcurve);
+}
+.zControls {
+  gap: 8px;
+}
+.zControls a {
+  margin-right: 2.2vw;
+}
+.zControls button {
+  width: clamp(43px, 4.2vw, 70px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff8;
+  display: grid;
+  place-items: center;
+  font-size: 1.5em;
+  font-weight: 360;
+  transition: background 0.3s;
+}
+.zControls button:hover {
+  background: #ffffff24;
+}
+.zTiles {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  overflow: hidden;
+}
+.zTiles a {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 15vw;
+  aspect-ratio: 1/1.288;
+  background: center/cover;
+  border-radius: 5%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.zTiles a[aria-current='true'] {
+  cursor: pointer;
+}
+.zRail canvas[data-ready] ~ .zTiles a {
+  background-image: none !important;
+}
+.zRail canvas:not([data-ready]) ~ .zTiles {
+  opacity: var(--arrive, 0);
+}
+.zRail a:focus-visible {
+  outline-color: white;
+}
+@keyframes zLift {
+  from {
+    opacity: 0;
+    translate: 0 0.46em;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+.zBlock {
+  --g: clamp(10px, 1vw, 24px);
+  --in: clamp(16px, 1.8vw, 42px);
+  --room: calc(82.5svh - max(96px, 12.5svh));
+  position: relative;
+  padding: 5svh var(--edge) max(96px, 12.5svh);
+  min-height: 100svh;
+}
+.zTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4svh;
+}
+.zTop a:not(.zMark),
+.zNote a,
+.zRead button {
+  border-bottom: 1px solid;
+  padding-bottom: 4px;
+  font-weight: 520;
+}
+
+/* Work stays behind the leading edge as the next surface travels upwards. */
+.zRail {
+  isolation: isolate;
+}
+.zRail canvas[data-ready] {
+  opacity: 1;
+}
+
+.zRailTop,
+.zCaption,
+.zTiles {
+  filter: brightness(calc(1 - 0.55 * var(--dusk, 0)));
+}
+.zill #services {
+  --silver: #e6e9ef;
+  --crest-height: calc(14svh * (1 - var(--reveal, 1)));
+  --edge-power: clamp(0, min(var(--reveal, 1) * 5, (1 - var(--reveal, 1)) * 4), 1);
+  isolation: isolate;
+  color: #091a31;
+  background: var(--silver);
+}
+
+.zOpening {
+  overflow: clip;
+}
+.zRail canvas[data-ready] {
+  filter: brightness(calc(1 - 0.44 * var(--dusk, 0)));
+}
+.zMist {
+  --arch: calc(4svh * var(--edge-power));
+  position: absolute;
+  pointer-events: none;
+  inset: -27svh 0 auto;
+  height: 50svh;
+  overflow: clip;
+  z-index: -1;
+  opacity: var(--edge-power);
+}
+.zMist::before {
+  content: '';
+  position: absolute;
+  inset: calc(27svh - var(--arch)) -3% 0;
+  border-radius: 50% 50% 0 0 / var(--arch) var(--arch) 0 0;
+  border-top: 2px solid #fff;
+  box-shadow:
+    0 -2px 6px #fff,
+    0 -9px 21px #d6e5ffdf,
+    0 -20px 60px #adbed6a8,
+    0 -45px 95px #1219298c;
+  background: linear-gradient(#fefeff, #cdd5e1 15%, #d9dee6 34%, var(--silver) 73%);
+}
+.zMist::after {
+  content: '';
+  position: absolute;
+  inset: 5% 0 9%;
+  background: radial-gradient(ellipse 50% 19% at 47% 48%, #ffffffde, transparent);
+}
+#services .zTop,
+.zServiceRow,
+.zRead {
+  --inset: clamp(0, (var(--reveal, 1) - var(--delay, 0.04)) * 2.45, 1);
+  translate: 0 calc(var(--crest-height) + 6svh * (1 - var(--inset)));
+  opacity: var(--inset);
+}
+.zPanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g);
+  grid-auto-rows: max(225px, calc((var(--room) - var(--g)) / 2));
+}
+.zServiceRow {
+  --delay: 0.14;
+  display: flex;
+  gap: var(--g);
+  min-width: 0;
+}
+.zServiceRow:first-child {
+  grid-column: 1/-1;
+}
+.zServiceRow:nth-child(2),
+#services .zRead {
+  --delay: 0.36;
+}
+.zService {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: clamp(13px, 1.2vw, 23px);
+  background: #fafbfc;
+  transition:
+    flex-grow 0.74s var(--zcurve),
+    background-color 0.5s;
+}
+.zService::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#edf5ff, #bee3ff 23%, transparent 56%),
+    url('/zill/glass-2560.webp') 50% 42%/220% 170%;
+  transform: translateY(102%);
+  transition:
+    transform 0.6s var(--zcurve),
+    opacity 0.38s;
+}
+.zService[data-lit='true']::before {
+  transform: translateY(0);
+}
+.zService > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  transition: none;
+}
+.zService > button:is(:focus-visible, :hover) {
+  opacity: 1;
+  outline-offset: -4px;
+}
+.zService svg {
+  position: absolute;
+  top: var(--in);
+  left: var(--in);
+  width: clamp(29px, 3.1vw, 60px);
+  transition:
+    opacity 0.2s,
+    transform 0.54s var(--zcurve);
+}
+.zService button span {
+  position: absolute;
+  top: calc(100% - var(--in));
+  translate: 0 -100%;
+  left: var(--in);
+  right: var(--in);
+  font: 565 min(2.14vw, 3.65svh)/1.04 Onest;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+  transition:
+    top 0.65s var(--zcurve),
+    translate 0.65s var(--zcurve),
+    color 0.24s;
+}
+.zService button i {
+  position: absolute;
+  right: var(--in);
+  top: var(--in);
+  width: 18px;
+  height: 18px;
+  transition: rotate 0.6s var(--zcurve);
+}
+.zService button i::before,
+.zService button i::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 0.8px) 0 auto;
+  height: 1.6px;
+  background: currentColor;
+}
+.zService button i::after {
+  rotate: 90deg;
+}
+.zService[data-lit='true'] button span {
+  color: white;
+  transition-delay: 0s, 0s, 0.1s;
+}
+.zService[data-expanded='true'] {
+  flex-grow: 2.85;
+  background: #06183c;
+  color: white;
+}
+.zService[data-expanded='true']::before {
+  opacity: 0.55;
+  mask-image: linear-gradient(120deg, transparent 36%, #000 115%);
+}
+.zService::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(116deg, #06183c 38%, #0b3182a8 67%, transparent 99%);
+  transition: opacity 0.42s;
+}
+.zService[data-expanded='true']::after {
+  opacity: 1;
+}
+.zill #services :is(h1, h2),
+.zill #studio h2 {
+  font: 620 min(6vw, 9.5svh)/0.96 Onest;
+  letter-spacing: -0.066em;
+  margin: 0;
+}
+:is(#services, #studio) .zTop {
+  margin-bottom: 3.3svh;
+}
+
+.zService[data-expanded='true'] button i {
+  rotate: 135deg;
+}
+.zService[data-expanded='true'] button span {
+  top: var(--in);
+  translate: 0 0;
+  right: calc(var(--in) + 28px);
+  font: 585 min(3.18vw, 5.2svh)/1.03 Onest;
+  letter-spacing: -0.057em;
+}
+.zService[data-expanded='true'] svg {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+.zScope {
+  position: absolute;
+  left: var(--in);
+  bottom: var(--in);
+  width: calc(100% - 2 * var(--in));
+  display: grid;
+  justify-items: start;
+  gap: clamp(12px, 2.5svh, 36px);
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.12s,
+    translate 0.34s;
+}
+.zScope p {
+  font-size: clamp(15px, min(1.42vw, 2.4svh), 24px);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  color: #ecf5ff;
+  text-wrap: pretty;
+  max-width: 44ch;
+}
+.zScope a {
+  pointer-events: auto;
+  display: flex;
+  gap: 16px;
+  padding-block: 6px;
+  border-bottom: 1px solid #fff8;
+}
+.zService[data-expanded='true'] .zScope {
+  opacity: 1;
+  translate: 0;
+  transition:
+    opacity 0.35s 0.21s,
+    translate 0.58s var(--zcurve) 0.2s;
+}
+.zRead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--in) 0 var(--in) 2.4vw;
+  gap: 12px;
+}
+.zRead p {
+  font: 495 min(2.24vw, 3.62svh)/1.17 Onest;
+  letter-spacing: -0.042em;
+  animation: zLift 0.44s var(--zcurve);
+  max-width: 36ch;
+}
+.zPanes:not([data-choice='']) .zRead p {
+  font-size: clamp(16px, 1.68vw, 27px);
+  line-height: 1.36;
+  color: #394960;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 9/10) {
+  .zServiceRow:has([data-expanded='true']) [data-expanded='false'] button span {
+    font-size: min(1.71vw, 3svh);
+  }
+  .zServiceRow:nth-child(2) [data-expanded='true'] {
+    flex-grow: 3;
+  }
+  .zServiceRow:nth-child(2):has([data-expanded='true']) [data-expanded='false'] button span {
+    font-size: min(1.44vw, 3svh);
+  }
+  .zServiceRow:nth-child(2):has([data-expanded='true']) [data-expanded='false'] button i {
+    display: none;
+  }
+  .zServiceRow:nth-child(2) [data-expanded='true'] button span {
+    font-size: min(2.52vw, 4.03svh);
+  }
+}
+.zButton {
+  display: inline-flex;
+  align-items: center;
+  background: #061f42;
+  color: white;
+  padding: 1.06em 1.5em;
+  border-radius: 44px;
+  font-weight: 545;
+  transition: background 0.3s;
+}
+.zButton:hover {
+  background: #004cca;
+}
+
+.zServicesPage {
+  background: #e6e9ef;
+  min-height: 100svh;
+}
+/* Keep the dock above all three surfaces and links inside each page clickable. */
+.zill #services {
+  z-index: 3;
+  border-radius: 0 0 calc(32px * var(--peel, 0)) calc(32px * var(--peel, 0));
+  box-shadow: 0 12px 38px rgb(7 22 43 / calc(0.16 * var(--peel, 0)));
+}
+.zill :is(#studio, #contact) {
+  position: relative;
+  overflow: visible;
+  clip-path: none;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+  z-index: 1;
+}
+.zill #studio {
+  z-index: 2;
+}
+.zStudioPage,
+.zContactPage {
+  pointer-events: auto;
+  overflow: clip;
+  isolation: isolate;
+}
+.zStudioPage {
+  transform-origin: 50% calc(100% - 50dvh);
+}
+.zStudioPage:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: rgb(6 19 39 / var(--shade, 0));
+}
+.zill :is(#studio, #contact) > div {
+  min-height: 100dvh;
+}
+.zill #studio[data-tone='glacier'] {
+  --studio-bg: #d0e9fc;
+}
+.zill #studio[data-tone='ink'] {
+  --studio-bg: #071b36;
+}
+.zill #studio[data-tone='ink'] h2 {
+  color: #f0f8ff;
+}
+.zill .zStudioPage {
+  background: var(--studio-bg, #e6e9ef);
+  color: #0a2139;
+  padding: 5svh var(--edge) max(96px, 12.5svh);
+  clip-path: none;
+}
+.zill #studio h2 {
+  overflow: clip;
+  padding: 0 0.05em 0.07em 0;
+  margin-bottom: -0.07em;
+}
+#studio h2 span {
+  display: block;
+  translate: 0 calc(108% * (1 - var(--title, 1)));
+}
+.zBoard {
+  --left: calc((100% - var(--g)) / 2 - (100% + var(--g)) * var(--split, 1) / 12);
+  --right: calc((100% + var(--g)) * 0.227 * var(--last, 1));
+  grid-template-columns: var(--left) minmax(0, 1fr) minmax(0, calc(var(--right) - var(--g)));
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--g);
+  height: max(485px, var(--room));
+}
+.zBoard > * {
+  border-radius: clamp(12px, 1.16vw, 23px);
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+}
+.zPeople {
+  grid-area: 1/1/3/2;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  background: #192337;
+  padding: calc(var(--in) * 1.45);
+  color: white;
+}
+.zPeople:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/art/studio.png') 35% 50% / cover;
+  filter: grayscale(1);
+  transform: translateY(calc((var(--split, 1) - 1) * 9%)) scale(calc(1.23 - 0.22 * var(--split, 1)));
+  transition:
+    scale 1.15s var(--zcurve),
+    filter 0.95s;
+}
+@media (hover: hover) {
+  .zPeople:hover:before {
+    scale: 1.045;
+    filter: grayscale(0.32);
+  }
+}
+.zPeople:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 33%, #000b1cdb);
+}
+.zPeople h3 {
+  font-size: min(5vw, 8.6svh);
+  line-height: 0.97;
+  margin-top: 2.2svh;
+}
+.zNote {
+  grid-area: 1/2/2/4;
+  translate: 0 calc(18% * (1 - var(--copy, 1)));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: start;
+  background: white;
+  padding: calc(var(--in) * 1.33);
+}
+.zNote > *,
+.zPeople > * {
+  opacity: var(--copy, 1);
+  translate: 0 calc(34px * (1 - var(--copy, 1)));
+}
+.zNote p {
+  font: 540 min(2.88vw, 4.85svh) / 1.08 Onest;
+  letter-spacing: -0.054em;
+  text-wrap: balance;
+  max-width: 31ch;
+}
+.zStamp {
+  grid-area: 2/3/3/4;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #061326 url('/zill/glass-2560.webp') center/cover;
+  background-size: auto 120%;
+  background-position: calc(50% + var(--lens, 0%)) center;
+  transition: background-position 0.38s var(--zcurve);
+}
+.zStamp .zMark {
+  width: min(51%, 11vw);
+  translate: calc(var(--lens, 0%) * -0.27) 0;
+  transition: translate 0.38s var(--zcurve);
+}
+.zStamp:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 36%, #d2f1ff33 48%, #f2fcff99 49%, transparent 50%);
+  translate: -85% 0;
+  transition: translate 0.72s var(--zcurve);
+}
+.zStamp:is(:hover, :focus-visible):after {
+  translate: calc(14% + var(--lens, 0%)) 0;
+}
+.zPhase {
+  grid-area: 2/2/3/3;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: flex-end;
+  background: #233043;
+  color: white;
+  padding: var(--in);
+  clip-path: inset(0 calc((1 - var(--process, 1)) * 55%) 0 0 round 1.16vw);
+  translate: 0 calc((1 - var(--process, 1)) * 18%);
+}
+.zPhase .zFrame {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: 50% 34% / cover;
+  filter: grayscale(0.62);
+}
+.zFrame + .zFrame {
+  animation: zPrint 0.73s cubic-bezier(0.72, 0, 0.18, 1);
+}
+@keyframes zPrint {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.09);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.zPhaseCopy {
+  display: grid;
+  max-width: 38ch;
+  animation: zLift 0.53s var(--zcurve);
+}
+.zTrack {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  background: #ffffff26;
+  height: 3px;
+}
+.zTrack span {
+  display: block;
+  background: #abdafa;
+  width: 25%;
+  height: 100%;
+  transition: translate 0.58s var(--zcurve);
+}
+.zPhase:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#07172a0a, #051225c9 55%, #061122ed);
+}
+.zPhase strong {
+  font: 600 min(2.75vw, 4.6svh) / 1 Onest;
+  letter-spacing: -0.05em;
+  margin: 0.42em 0 0.28em;
+}
+.zPhase:hover {
+  opacity: 1;
+}
+.zPhase:is(:hover, :focus-visible) i {
+  translate: 3px 0;
+  background: #c6eaff;
+}
+.zPhase i {
+  transition:
+    translate 0.35s var(--zcurve),
+    background-color 0.35s;
+}
+.zPhase i {
+  position: absolute;
+  top: var(--in);
+  right: var(--in);
+  display: grid;
+  place-items: center;
+  background: white;
+  color: var(--zink);
+  border-radius: 50%;
+  width: clamp(34px, 3.2vw, 60px);
+  aspect-ratio: 1;
+  font: 450 21px Onest;
+}
+.zill .zContactPage {
+  background: #061431 url('/zill/glass-2560.webp') center/cover;
+  color: #f3faff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  isolation: isolate;
+  gap: 42px;
+}
+#contact canvas {
+  z-index: -1;
+}
+.zContactPage .zTop,
+.zInvite > *,
+.zContactPage footer {
+  --ready: clamp(0, (var(--uncover, 1) - var(--at)) * 6.25, 1);
+  opacity: var(--ready);
+  translate: 0 calc((1 - var(--ready)) * 24px);
+}
+.zContactPage .zTop {
+  --at: 0.78;
+}
+.zContactPage footer {
+  --at: 0.3;
+}
+.zInvite .zButton {
+  --at: 0.52;
+}
+.zInvite p {
+  --at: 0.565;
+}
+.zInvite h2 {
+  --at: 0.61;
+  clip-path: inset(0 0 calc((1 - var(--ready)) * 100%) 0);
+}
+.zInvite {
+  text-align: center;
+}
+.zInvite h2 {
+  font: 605 min(16vw, 24svh) / 1.07 Onest;
+  letter-spacing: -0.071em;
+}
+.zInvite p {
+  margin: 2.5svh auto 4.4svh;
+  max-width: 41ch;
+  text-wrap: balance;
+  font:
+    430 clamp(16px, 1.4vw, 29px) / 1.42 'Inter Variable',
+    sans-serif;
+}
+.zInvite .zButton {
+  color: var(--zink);
+  background: #edf8ff;
+  font-size: clamp(15px, 1.32vw, 22px);
+}
+.zInvite .zButton:hover {
+  background: #abdafa;
+}
+.zill footer {
+  position: static;
+  min-height: 0;
+  display: flex;
+  justify-content: start;
+  gap: 3vw;
+  padding-top: 2.5svh;
+  border-top: 1px solid #fff4;
+}
+.zill footer span {
+  margin-right: auto;
+}
+
+/* Keep the individual case study palettes while updating the shared shell. */
+.index.daylight,
+.enquiry .desk {
+  padding-bottom: max(105px, 13svh);
+}
+body:has(.index, .enquiry) .daylight,
+body:has(.enquiry) .desk {
+  background: #ecf6ff;
+  color: #08223d;
+}
+.index h1,
+.index h2,
+.desk h1,
+.desk h2 {
+  font-family: Onest, sans-serif;
+  font-weight: 590;
+}
+.desk .plane {
+  background: #071c4f url('/zill/glass-1440.webp') center/cover;
+  mask: url('/zill/mark.svg') center/contain no-repeat;
+  width: min(37vw, 65svh);
+}
+@media (max-width: 720px) {
+  .case > a:last-of-type {
+    bottom: 88px;
+  }
+  .desk .plane {
+    top: 96px;
+    left: 73%;
+    width: min(34vw, 20svh);
+  }
+  .desk-back {
+    top: 82px;
+  }
+  .enquiry .desk {
+    padding-top: 174px;
+  }
+}
+@media (max-width: 960px) {
+  .zBase {
+    bottom: 92px;
+  }
+  .zHero h1 {
+    bottom: max(20%, 136px);
+  }
+
+  .zRead p {
+    font-size: 19px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .zDock {
+    --bar: 49px;
+    bottom: max(15px, env(safe-area-inset-bottom));
+    font-size: clamp(12px, 3.35vw, 14px);
+  }
+  .zBar {
+    height: 49px;
+    padding: 4px;
+  }
+  .zBar > :is(a, button) {
+    padding-inline: 2.85%;
+    height: 41px;
+  }
+  .zBar > .zMark {
+    width: min(9vw, 38px);
+    margin-inline: 2.7%;
+    padding: 0;
+  }
+  .zBar > .zTalk {
+    gap: 5px;
+    padding-inline: 3.6%;
+  }
+  .zHero h1 {
+    max-width: 23ch;
+    margin: auto;
+    bottom: max(22%, 135px);
+  }
+  .zBase {
+    bottom: max(12%, 88px);
+  }
+  .zRail:before {
+    background-image: url('/zill/glass-1440.webp');
+  }
+  .zCaption {
+    flex-direction: column;
+    align-items: start;
+    gap: 3.4svh;
+  }
+  .zCaption .zTitle {
+    font-size: min(13vw, 8.7svh);
+  }
+  .zControls {
+    width: 100%;
+  }
+  .zControls a {
+    margin-right: auto;
+  }
+  .zBlock,
+  .zill .zStudioPage {
+    padding-block: 4svh 97px;
+    --room: calc(88svh - 100px);
+    --in: 3.7vw;
+  }
+  .zill #studio h2,
+  .zill #services :is(h1, h2) {
+    font-size: clamp(37px, 10.7vw, 62px);
+  }
+
+  .zPanes {
+    display: flex;
+    flex-direction: column;
+  }
+  .zServiceRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .zService {
+    height: clamp(124px, 17svh, 185px);
+    width: 100%;
+    transition:
+      height 0.6s var(--zcurve),
+      width 0.6s var(--zcurve),
+      background-color 0.5s;
+  }
+  .zService:nth-child(even) {
+    justify-self: end;
+  }
+  .zService[data-expanded='true'] {
+    width: calc(200% + var(--g));
+    height: clamp(245px, 31svh, 270px);
+    z-index: 2;
+  }
+  .zService:nth-child(odd)[data-expanded='true'] + .zService,
+  .zService:nth-child(odd):has(+ [data-expanded='true']) {
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s 0.58s;
+  }
+  .zService svg {
+    width: clamp(24px, 6vw, 39px);
+  }
+  .zService button span {
+    font-size: clamp(16px, 4.35vw, 25px);
+  }
+  .zService button i {
+    width: 14px;
+    height: 14px;
+  }
+  .zService[data-expanded='true'] button span {
+    font-size: clamp(23px, 6.5vw, 36px);
+  }
+  .zScope {
+    gap: 14px;
+  }
+  .zRead {
+    padding: 1em 0;
+    gap: 0.8em;
+  }
+  .zRead p {
+    font-size: clamp(17px, 4.8vw, 26px);
+  }
+  .zPanes:not([data-choice='']) .zRead {
+    display: none;
+  }
+  .zBoard {
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: 2fr 1.28fr 1.6fr;
+    height: max(var(--room), 616px);
+  }
+  .zPeople {
+    grid-area: 1/1/2/3;
+  }
+  .zNote {
+    grid-area: 2/1/3/3;
+    gap: 10px;
+    justify-content: center;
+  }
+  .zPeople h3 {
+    font-size: min(10.6vw, 6.4svh);
+    margin-top: 8px;
+  }
+  .zNote p {
+    font-size: clamp(17px, min(5.2vw, 3.1svh), 29px);
+  }
+  .zPhase {
+    grid-area: 3/1/4/2;
+    padding: clamp(12px, 3.6vw, 24px);
+  }
+  .zStamp {
+    grid-area: 3/2/4/3;
+    clip-path: inset(0 calc((1 - var(--last, 1)) * 100%) 0 0 round 12px);
+  }
+  .zStamp .zMark {
+    width: 52%;
+  }
+  .zPhase strong {
+    font-size: clamp(21px, 5.65vw, 35px);
+  }
+  .zPhase span {
+    font-size: clamp(12px, 3.1vw, 17px);
+  }
+  .zPhase i {
+    top: 10px;
+    right: 10px;
+    width: 28px;
+  }
+  .zPhase:before {
+    background: linear-gradient(#0612252b, #051225bb 40%, #061122ed);
+  }
+  .zPhase small {
+    max-width: calc(100% - 30px);
+  }
+  .zBoard small {
+    font-size: 10px;
+  }
+  .zInvite h2 {
+    font-size: min(21vw, 17svh);
+  }
+  .zInvite p {
+    max-width: 29ch;
+    font-size: clamp(15px, 4vw, 21px);
+  }
+  .zill footer {
+    font-size: clamp(11px, 3.05vw, 16px);
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .zDock {
+    --bar: 41px;
+    --closed: min(390px, 94vw);
+    bottom: 8px;
+    font-size: 12px;
+  }
+  .zBar {
+    height: 41px;
+    padding: 4px;
+  }
+  .zBar > :is(a, button) {
+    height: 33px;
+  }
+  .zBase {
+    bottom: 64px;
+  }
+  .zHero h1 {
+    bottom: max(98px, 19%);
+    font-size: 12px;
+  }
+  .zCaption {
+    bottom: 53px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .zCaption .zTitle {
+    font-size: 9svh;
+  }
+  .zControls {
+    width: auto;
+  }
+  .zControls button {
+    width: 35px;
+  }
+  .zCounter {
+    display: none;
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .zHero {
+    min-height: 0;
+  }
+  .zHero h1 {
+    top: 9%;
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.zill):not([data-reduced-motion]) {
+    scroll-behavior: smooth;
+  }
+}
+[data-reduced-motion] #home {
+  height: auto;
+}
+[data-reduced-motion] .zOpening #work {
+  margin-top: 0;
+}
+[data-reduced-motion] .zHold {
+  display: none;
+}
+[data-reduced-motion] .zHero {
+  cursor: auto;
+}
+[data-reduced-motion] :is(.zill, .zDock) *,
+[data-reduced-motion] .zDock *::before,
+[data-reduced-motion] .zill *::before,
+[data-reduced-motion] .zill *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The dialog paints only within the expanding outline until the form fits. */
+html:has(.zBrief[open]) {
+  overflow: hidden;
+}
+body:has(.zBrief[open]) .zDock {
+  transition:
+    opacity 0.24s 0.23s,
+    padding-top 0.53s var(--zcurve),
+    width 0.49s var(--zcurve);
+}
+body:has(.zBrief[open]:not([data-phase='closing'])) .zDock {
+  opacity: 0;
+}
+dialog.zBrief {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  background: transparent;
+  color: #f3f8ff;
+  overflow: hidden;
+  font:
+    450 15px/1.36 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.025em;
+  --base: max(16px, env(safe-area-inset-bottom));
+}
+dialog.zBrief::backdrop {
+  background: transparent;
+}
+.zBrief::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #03091157;
+  backdrop-filter: blur(9px);
+  opacity: 0;
+  transition: opacity 0.38s 0.11s;
+}
+.zBrief[open]:not([data-phase='closing'])::before {
+  opacity: 1;
+  transition: opacity 0.5s 0.23s;
+}
+@starting-style {
+  .zBrief[open]:not([data-phase='closing'])::before {
+    opacity: 0;
+  }
+}
+.zInk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.zBrief[data-phase='open'] .zInk {
+  visibility: hidden;
+}
+.zBrief:not([data-phase='open']) .zSheet {
+  pointer-events: none;
+}
+.zBrief[data-phase='open'] .zSheet {
+  background: #0a0f18;
+  box-shadow: inset 0 0 0 1px #ffffff19;
+}
+.zSheet {
+  position: absolute;
+  inset: auto 0 var(--base);
+  margin: auto;
+  width: min(592px, 94vw);
+  max-height: calc(100dvh - 2 * var(--base));
+  padding: clamp(20px, 3.5svh, 32px) clamp(21px, 3vw, 34px);
+  border-radius: 26px;
+  background: transparent;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: thin;
+  color-scheme: dark;
+}
+.zBriefHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.zBriefHead .zMark {
+  width: 42px;
+  color: #dbe9ff;
+}
+.zBriefHead button {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff12;
+  font: 350 24px/1 Onest;
+}
+.zSheet :is(h2, h3) {
+  font: 570 clamp(38px, 6.3svh, 58px)/1.05 Onest;
+  letter-spacing: -0.06em;
+  color: #fff;
+  margin: 0;
+}
+.zSheet :is(.zCompose:not([hidden]), .zSummary) {
+  display: grid;
+  gap: clamp(17px, 3.1svh, 28px);
+  margin-top: 2.6svh;
+}
+.zSheet .zIdentity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.zSheet label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #b4b9c1;
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+.zSheet :is(input, select, textarea) {
+  display: block;
+  padding: 7px 0 11px;
+  border: 0;
+  border-bottom: 1px solid #ffffff38;
+  border-radius: 0;
+  outline: none;
+  color: #f6f7f9;
+  font: 460 16px/1.35 'Inter Variable';
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  transition: border-color 0.25s;
+}
+.zSheet :is(input, select, textarea):focus {
+  box-shadow: none;
+  outline: none;
+  border-color: #b5dbff;
+}
+.zSheet textarea {
+  height: clamp(68px, 10svh, 100px);
+  resize: vertical;
+}
+.zSheet textarea::placeholder {
+  color: #898e99;
+}
+.zSheet select {
+  cursor: pointer;
+}
+.zSheet option {
+  color: #f6f7f9;
+  background: #181a1d;
+}
+.zSheet .draft-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.zSheet .draft-actions > span,
+.zSheet [role='status'] {
+  color: #aeb3bc;
+  max-width: 22ch;
+  font-size: 13px;
+}
+.zSheet .pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  white-space: nowrap;
+  background: #eef5ff;
+  color: #0b101a;
+  font: 555 15px 'Inter Variable';
+  padding: 13px 20px;
+  border-radius: 32px;
+  min-height: 46px;
+  animation: none;
+  transition: background 0.25s;
+}
+.zSheet .pill:hover {
+  opacity: 1;
+  background: #cfe5ff;
+}
+.zSheet .letter {
+  margin: 0;
+  padding: 0;
+  max-height: 38svh;
+  overflow-wrap: anywhere;
+}
+.zSheet .letter h3 {
+  font-size: 24px;
+}
+.zSheet .letter p:first-of-type {
+  color: #c4c8ce;
+}
+.zBrief:is([data-phase='opening'], [data-phase='open']) .zBriefHead,
+.zBrief:is([data-phase='opening'], [data-phase='open']) .zCompose > * {
+  animation: zFields 0.49s var(--zcurve) calc(0.82s + var(--beat, 0ms)) backwards;
+}
+.zCompose h2 {
+  --beat: 40ms;
+}
+.zCompose .zIdentity {
+  --beat: 90ms;
+}
+.zCompose label {
+  --beat: 130ms;
+}
+.zCompose label + label {
+  --beat: 170ms;
+}
+.zCompose .draft-actions {
+  --beat: 210ms;
+}
+.zBrief[data-phase='closing'] .zSheet > * {
+  opacity: 0;
+  transition: opacity 0.13s;
+}
+@keyframes zFields {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@media (max-width: 560px) {
+  .zSheet .zIdentity {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .zSheet .draft-actions {
+    gap: 9px;
+  }
+  .zSheet .pill {
+    font-size: 14px;
+    padding: 11px 14px;
+    gap: 6px;
+  }
+  .zSheet .draft-actions > span {
+    font-size: 12px;
+  }
+}
+[data-reduced-motion] .zBrief *,
+[data-reduced-motion] .zBrief::before,
+[data-reduced-motion] .zDock {
+  animation: none !important;
+  transition: none !important;
+}

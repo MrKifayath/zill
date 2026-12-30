@@ -1,0 +1,231 @@
+/* Temporary, non-interactive outgoing view, underneath the expanding image. */
+.scene-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 10;
+  pointer-events: none;
+}
+.case > .scene-overlay { z-index: -4; color: var(--ink); }
+.scene-copy {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.scene-copy.contact-scene { background: transparent; }
+.scene-copy.case { color: white; }
+.scene-copy,
+.scene-copy *,
+.scene-copy::before,
+.scene-copy::after {
+  animation: none !important;
+  transition: none !important;
+}
+body > .scene-overlay .case-art::before,
+body > .scene-overlay .case-art::after {
+  animation: develop 380ms ease reverse both !important;
+}
+body:has(.case > .scene-overlay .index) header.light,
+body:has(.case > .scene-overlay .index) header.light nav {
+  animation: to-light 320ms ease 325ms backwards;
+}
+@media (min-width: 721px) {
+  body:has(.case > .scene-overlay .stage) header.light .logo {
+    background: linear-gradient(90deg, var(--ink) 50%, white 50%) right / 200vw 100% no-repeat;
+    background-clip: text;
+    color: transparent;
+    transition: none;
+  }
+}
+@keyframes to-light {
+  from { color: var(--ink); }
+}
+@keyframes develop {
+  from { opacity: 0; }
+}
+.case-art::before { animation: develop 430ms ease 315ms backwards; }
+.case-copy > p, .case-copy > a, .case > a {
+  animation: expand 530ms var(--lift) calc(655ms + var(--beat, 0ms)) backwards;
+}
+.case-copy > a { --beat: 180ms; }
+.case-copy .reveal > span {
+  animation: lift-line 720ms var(--lift) 660ms backwards;
+}
+
+.enquiry { overflow: clip; }
+.desk {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: max(110px, 15svh) max(44px, 7svh);
+}
+.desk-back {
+  position: absolute;
+  top: max(94px, 15svh);
+  left: var(--edge);
+  z-index: 2;
+  animation: expand 540ms var(--lift) 570ms backwards;
+}
+.desk .plane {
+  position: absolute;
+  width: min(54vw, 86svh);
+  top: 51%;
+  left: 24%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.compose {
+  width: min(44vw, 820px);
+  margin-left: 50vw;
+  display: grid;
+  gap: clamp(18px, 3svh, 42px);
+}
+.draft-notice { font-size: max(15px, .92em); line-height: 1.4; }
+.compose select { cursor: pointer; }
+.compose textarea::placeholder { color: #445e70; font-size: .9em; }
+.compose :is(input,select) { min-height: 44px; }
+.desk :is(h1,h2) {
+  font-size: min(6.1vw, 10svh);
+  margin-left: -.045em;
+}
+.identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2vw;
+}
+.compose label {
+  position: relative;
+  display: block;
+  font-size: max(15px, .92em);
+  color: #344e63;
+  transition: color 220ms;
+}
+.compose label::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 460ms var(--lift);
+}
+.compose label:focus-within { color: var(--ink); }
+.compose label:focus-within::after { transform: scaleX(1); }
+.compose :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #0c1c2c61;
+  outline: none;
+  box-shadow: none;
+  padding: .45em 0;
+  color: var(--ink);
+  font-size: max(17px, 1.25em);
+  line-height: 1.3;
+  resize: vertical;
+  scroll-margin: 110px;
+}
+@media (forced-colors: active) {
+  .compose label:focus-within::after { background: Highlight; forced-color-adjust: none; }
+}
+.draft-actions {
+  display: flex;
+  gap: 1.5em;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.draft-actions p, .summary [role=status] {
+  color: #385267;
+  font-size: max(14px, .81em);
+}
+.desk .pill:hover { opacity: 1; }
+.desk[data-review=true] {
+  padding-top: calc(max(85px, 11svh) + min(26vw, 31svh));
+  align-items: start;
+}
+.desk[data-review=true] .plane {
+  width: min(38vw, 47svh);
+  left: 50%;
+  top: calc(max(85px, 11svh) + min(12.5vw, 15svh));
+}
+.desk[data-review=true] .compose {
+  position: absolute;
+  top: 54%;
+  transform: translateY(-50%);
+  visibility: hidden;
+  animation: file-draft 390ms ease both;
+}
+.summary {
+  text-align: center;
+  width: min(88vw, 38em);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.summary h2 { outline: none; }
+.letter {
+  max-height: max(120px, 23svh);
+  overflow: auto;
+  margin: 3svh auto 4svh;
+  padding-inline: .5em;
+  scrollbar-width: thin;
+}
+.letter h3 {
+  font-size: 1.5em;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+.letter p:first-of-type { margin: .45em 0 1em; color: #385267; }
+.letter p:last-child { white-space: pre-wrap; line-height: 1.45; }
+.summary .draft-actions { justify-content: center; }
+.summary [role=status] { margin-top: 1em; }
+
+@keyframes file-draft {
+  from { visibility: visible; opacity: 1; translate: 0; }
+  to { visibility: hidden; opacity: 0; translate: 13vw 0; }
+}
+@keyframes pan-in {
+  from { transform: translateX(52vw); opacity: 0; }
+  45% { opacity: 1; }
+}
+.desk[data-review=false] .compose {
+  animation: pan-in 900ms cubic-bezier(.65,0,.16,1) 60ms backwards;
+}
+.desk .reveal > span { animation: lift-line 750ms var(--lift) 345ms backwards; }
+.desk[data-review=false] .compose > :not(h1),
+.summary > :not(h2) {
+  animation: expand 600ms var(--lift) calc(465ms + var(--beat, 0ms)) backwards;
+}
+.desk .draft-actions { --beat: 230ms; }
+.desk .summary [role=status] { --beat: 310ms; }
+.desk .pill { animation: open-pill 625ms var(--lift) 665ms backwards; }
+
+@media (max-width: 720px) {
+  .desk {
+    align-items: start;
+    padding-block: max(190px, 26svh) 42px;
+  }
+  .desk-back { top: 102px; }
+  .desk .plane {
+    left: 67%;
+    top: max(132px, 17svh);
+    width: min(54vw, 26svh);
+  }
+  .compose {
+    width: auto;
+    margin-inline: var(--edge);
+    gap: 2.8svh;
+  }
+  .desk :is(h1,h2) { font-size: 12vw; }
+  .identity { grid-template-columns: 100%; gap: 2.8svh; }
+  .compose textarea { height: 4.9em; }
+  .draft-actions { gap: 12px 18px; }
+  .desk[data-review=true] { padding-top: calc(100px + min(42vw, 26svh)); }
+  .desk[data-review=true] .plane {
+    top: calc(104px + min(20vw, 12svh));
+    width: min(64vw, 39svh);
+  }
+  .desk[data-review=true] .compose { top: max(190px, 26svh); transform: none; left: 0; right: 0; }
+}

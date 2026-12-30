@@ -1,0 +1,120 @@
+[
+  {
+    "slug": "forma-75",
+    "name": "Forma 75",
+    "status": "Concept",
+    "category": "E-commerce",
+    "summary": "Explore a keyboard layer by layer before choosing a finish.",
+    "detail": "A storefront demo where you can take a keyboard apart, try the backlight and compare three finishes.",
+    "art": "forma-landing.webp",
+    "desktop": "2:19",
+    "case": "2:45",
+    "mobile": "2:662"
+  },
+  {
+    "slug": "korr",
+    "name": "KORR",
+    "status": "Released for Windows",
+    "category": "Desktop app",
+    "summary": "Remove video backgrounds without tracing each frame.",
+    "detail": "Remove video backgrounds without frame-by-frame rotoscoping. A few clicks tell KORR what to keep. It handles the edges.",
+    "art": "korr-selection.webp",
+    "desktop": "2:111",
+    "case": "2:149",
+    "mobile": "2:724"
+  },
+  {
+    "slug": "closexpay-invoicing",
+    "name": "CloseXPay Invoicing",
+    "category": "Merchant tools",
+    "status": "Billing",
+    "summary": "Create invoices, send PDFs and track payments in CloseXPay.",
+    "detail": "A billing tool inside the CloseXPay payment gateway for one-off invoices and recurring payments.",
+    "art": "closexpay-invoicing.svg",
+    "story": [
+      {
+        "label": "Work at CloseXPay",
+        "title": "From template to payment",
+        "copy": "Merchants can save a template, add items and generate a PDF to send by email. Once the invoice is out, they can check its payment status or set up a recurring payment."
+      }
+    ]
+  },
+  {
+    "slug": "crumb-and-co",
+    "name": "Crumb & Co.",
+    "status": "Fictional concept",
+    "category": "Brand & website",
+    "summary": "A shared pastry inspired the logo, packaging and bakery site.",
+    "detail": "Two sisters, a small budget and a bakery in Bologna. We designed a lasting identity and a website the sisters could run themselves.",
+    "art": "crumb/sharing-a-pastry.webp"
+  },
+  {
+    "slug": "spin-cycle",
+    "name": "Spin Cycle",
+    "status": "Concept",
+    "category": "Brand & website",
+    "summary": "Book a wash and a flat white at a neighbourhood laundry.",
+    "detail": "A laundry and coffee bar with an identity stitched into denim. A loose red thread leads from the jacket to the booking desk.",
+    "art": "spin-cycle/jacket.webp",
+    "story": [
+      {
+        "label": "01 / Identity",
+        "title": "A mark made for denim",
+        "copy": "The five folds of the red symbol suggest a washer in motion. The first thing you see on the site is the stitching. Scroll back from the thread and the full work jacket comes into view.",
+        "image": "spin-cycle/embroidery.jpg",
+        "alt": "Spin Cycle’s red symbol and cream lettering embroidered on dark denim."
+      },
+      {
+        "label": "02 / Booking",
+        "title": "Coffee while you wait",
+        "copy": "The jacket folds into a basket. Choose a washer for the load, pick a time and add a coffee. The final screen puts the drink, wash time and total together before you confirm.",
+        "image": "spin-cycle/booking.jpg",
+        "alt": "A booking for washer 03 and a flat white beside a steel washing machine on an orange background."
+      }
+    ]
+  },
+  {
+    "slug": "finmatrix-dashboard",
+    "name": "FinMatrix",
+    "category": "Payments dashboard",
+    "status": "Full stack",
+    "summary": "Follow transactions, settlements and payouts in one dashboard.",
+    "detail": "A dashboard for the FinMatrix payment platform, from the first transaction through to settlement.",
+    "art": "finmatrix-dashboard.svg",
+    "story": [
+      {
+        "label": "Work at CloseXPay",
+        "title": "One view of the payment cycle",
+        "copy": "The dashboard brings invoices, incoming payments and payouts together. The work covered the Next.js interface and NestJS APIs, including sign-in and permissions for different team roles."
+      }
+    ]
+  },
+  {
+    "slug": "closexpay-dashboard",
+    "name": "CloseXPay",
+    "category": "Admin dashboard",
+    "status": "Full stack",
+    "summary": "Check wallet balances and review collections and payouts.",
+    "detail": "The wallet and admin dashboard for CloseXPay’s payment gateway.",
+    "art": "closexpay-dashboard.svg",
+    "story": [
+      {
+        "label": "Work at CloseXPay",
+        "title": "Where the money moved",
+        "copy": "The overview separates incoming payments, payouts and settlements. Each group breaks down the totals by status so an operator can see which transactions need attention. The work included the wallet, admin interface and supporting APIs."
+      }
+    ]
+  },
+  {
+    "slug": "casa-sole",
+    "name": "Casa Sole",
+    "status": "Concept",
+    "category": "3D website",
+    "summary": "Walk through four Mediterranean homes in the browser.",
+    "detail": "A real-time gallery for a fictional architecture practice. Four homes, from a sunlit courtyard to a villa on the water after dark.",
+    "art": "casa-sole.webp",
+    "desktop": "2:65",
+    "case": "2:91",
+    "mobile": "2:693"
+  }
+]

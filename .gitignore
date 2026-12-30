@@ -1,0 +1,21 @@
+node_modules/
+.next/
+.study/
+review/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+
+# Private reference library and pre-redesign snapshot
+/Zill-Archive/
+/brand/
+/crumb-and-co/
+/spin-cycle/
+/spin-cycle-studio/

@@ -1,0 +1,158 @@
+#pricing {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: max(98px, 12svh) max(24px, env(safe-area-inset-left)) max(62px, 8svh, env(safe-area-inset-bottom));
+  text-align: center;
+  background: radial-gradient(ellipse at 31% 42%, #cfeaff, #b3d9f4 80%, #c5e4f7);
+}
+#pricing:not([data-renderer="webgl"])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    url('/art/quote-spill.webp') left -36vmin top 6% / 48vmin auto no-repeat,
+    url('/art/quote-spill.webp') right -8vmin bottom -25vmin / 47vmin auto no-repeat,
+    linear-gradient(34deg,transparent 30%,#39608824 34%,transparent 39% 45%,#37648d29 49%,transparent 53%);
+  filter: blur(5px);
+}
+#pricing[data-renderer="fallback"][data-lit]::before {
+  animation: residual-light 9s ease-in-out infinite alternate;
+}
+@keyframes residual-light {
+  0% { background-size: 48vmin auto, 55vmin auto, auto; filter: blur(5px); }
+  36% { background-size: 53vmin auto, 47vmin auto, auto; filter: blur(3px); }
+  71% { background-size: 46vmin auto, 51vmin auto, auto; filter: blur(6px); }
+  100% { background-size: 51vmin auto, 54vmin auto, auto; filter: blur(4px); }
+}
+#pricing[data-renderer="fallback"] #quote-title {
+  color: transparent;
+  background: var(--ink) url('/art/quote-spill.webp') no-repeat -70% 10% / 40% auto;
+  background-clip: text;
+  transition: background-position .65s;
+}
+#pricing[data-renderer="fallback"]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background:
+    url('/art/quote-spill.webp') left -22vmin top -6vmin / 64vmin auto no-repeat,
+    url('/art/quote-spill.webp') right -12vmin bottom -38vmin / 74vmin auto no-repeat;
+  opacity: var(--spill,0);
+  transition: opacity .6s ease-out;
+}
+#pricing[data-renderer="fallback"][data-lit]::after {
+  mask-image: radial-gradient(ellipse at 20% 25%, black, transparent 30%),
+              radial-gradient(ellipse at 77% 78%, black, transparent 27%);
+  mask-size: 140% 125%, 135% 145%;
+  opacity: calc(.28 + var(--spill, 0));
+  animation: residual-focus 6.2s ease-in-out infinite alternate;
+}
+@keyframes residual-focus {
+  0% { mask-position: 0% 60%, 95% 22%; }
+  58% { mask-position: 63% 12%, 32% 56%; }
+  100% { mask-position: 44% 100%, 5% 74%; }
+}
+#pricing[data-renderer="fallback"][data-ink] #quote-title {
+  background-position: var(--pointer-ink) 48%;
+  transition-duration: .18s;
+}
+.quote-label, .quote-copy, .quote-copy > span {
+  position: relative;
+}
+.quote-label {
+  font-size: clamp(17px, 1.73vw, 28px);
+  margin-bottom: clamp(24px, 2.32vw, 46px);
+}
+#quote-title {
+  position: relative;
+  font-weight: 360;
+  font-size: clamp(56px, 7.76vw, 144px);
+  line-height: 1.04;
+  letter-spacing: -.064em;
+  text-wrap: balance;
+}
+.quote-ray {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+#pricing i { display: inline-block; width: 0; height: 0; }
+#quote-title br { display: none; }
+.quote-copy > span { display: block; }
+.quote-copy {
+  margin: clamp(28px, 2.8vw, 52px) 0 clamp(36px, 3.55vw, 66px);
+  font-size: clamp(18px, 1.94vw, 32px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+#pricing .pill {
+  position: relative;
+  font-size: clamp(18px, 1.94vw, 31px);
+  padding-inline: 1.76em;
+  min-height: max(56px, 2.6em);
+  gap: .35em;
+  background: #0a1522;
+  transform: none;
+  transition: background-color .28s, box-shadow .5s;
+}
+#pricing .arrow { font-size: .85em; transition: translate .32s ease-out; }
+#pricing .pill:is(:hover,:focus-visible) {
+  box-shadow: 0 12px 22px -8px #25456470;
+  background-color: #111d29;
+}
+#pricing .pill:is(:hover,:focus-visible) .arrow { translate: .09em -.09em; }
+#pricing:not([data-renderer="webgl"]) .pill {
+  box-shadow: inset 0 0 0 #ffe99500, 0 0 0 #25456400;
+}
+#pricing:not([data-renderer="webgl"]) .pill:is(:hover,:focus-visible) {
+  box-shadow: inset 1px 2px 2px #ffe995, 0 12px 22px -8px #25456470;
+}
+#pricing .pill:active { background-color: #233c51; }
+#pricing[data-lit] .quote-label,
+#pricing[data-lit] .quote-copy > span,
+#pricing[data-lit] .pill {
+  animation: quote-arrive .77s cubic-bezier(.19,.8,.26,1) backwards;
+}
+#pricing[data-lit] #quote-title {
+  animation: quote-reveal .94s cubic-bezier(.19,.8,.26,1) backwards;
+}
+#pricing[data-lit] .quote-copy > span { animation-delay: .14s; }
+#pricing[data-lit] .quote-copy > span + span { animation-delay: .22s; }
+#pricing[data-lit] .pill { animation-delay: .28s; }
+@keyframes quote-reveal {
+  from { clip-path: inset(0 -3% 100%); opacity: .25; }
+  to { clip-path: inset(-12% -3% -18%); opacity: 1; }
+}
+@keyframes quote-arrive {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 680px) {
+  #quote-title br { display: initial; }
+  #quote-title { font-size: min(12.6vw, 68px); }
+  .quote-copy { font-size: clamp(17px, 4.55vw, 20px); max-width: 15.6em; }
+}
+@media (max-height: 520px) and (min-width: 681px) {
+  #pricing { padding-block: 82px 34px; }
+  .quote-label { margin-bottom: 16px; }
+  .quote-copy { margin-block: 20px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pricing .pill, #pricing .arrow, #pricing[data-renderer="fallback"] #quote-title,
+  #pricing[data-renderer="fallback"]::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .quote-ray, #pricing::before { display: none; }
+}

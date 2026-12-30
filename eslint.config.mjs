@@ -1,0 +1,11 @@
+import next from 'eslint-config-next/core-web-vitals';
+import ts from 'eslint-config-next/typescript';
+
+export default [
+  ...next,
+  ...ts,
+  {
+    // Full document links preserve native fragment and back/forward behaviour.
+    rules: { '@next/next/no-html-link-for-pages': 'off' },
+  },
+];

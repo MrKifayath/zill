@@ -27,6 +27,9 @@ function covered(front: number, aspect: number) {
 type Crossing = { from: number; to: number; threshold: number };
 
 export function workSnap(mode: Playback, signal: AbortSignal, request: () => void) {
+  const phone = matchMedia(
+    '(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 540px)',
+  );
   let previousY = scrollY;
   let jumping = false;
   let drag:
@@ -154,7 +157,12 @@ export function workSnap(mode: Playback, signal: AbortSignal, request: () => voi
       const projected = top + coast;
       window.scrollTo({ top, behavior: 'instant' });
       previousY = scrollY;
-      if ((projected - edge.threshold) * dir >= 0 && (edge.to - top) * dir > 0.5) {
+      // Only count travel past the last readable row of a tall section.
+      // Both directions of the opening transition retain the optical threshold.
+      const travel = (top - edge.from) * dir;
+      const shortSwipe =
+        phone.matches && edge.from > 0 && edge.to > 0 && travel >= (velocity * dir > 0.35 ? 24 : 48);
+      if ((shortSwipe || (projected - edge.threshold) * dir >= 0) && (edge.to - top) * dir > 0.5) {
         settle(edge.to, performance.now());
       } else if (coast * dir > 0 && (edge.to - projected) * dir > 0) {
         position.reset(scrollY);

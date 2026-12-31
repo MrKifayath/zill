@@ -430,6 +430,25 @@ try {
     await touch('touchEnd');
     await phonePage.waitForFunction((y) => Math.abs(scrollY - y) < 2, destination);
   }
+  // A short swipe, even with no remaining momentum, advances one mobile section.
+  for (const [id, sign] of [
+    ['studio', 1],
+    ['services', 1],
+    ['work', 1],
+    ['services', -1],
+    ['studio', -1],
+    ['contact', -1],
+  ]) {
+    await phonePage.waitForTimeout(180);
+    await touch('touchStart', 500);
+    for (let i = 1; i <= 4; i++) await touch('touchMove', 500 + sign * 16 * i);
+    await phonePage.waitForTimeout(120);
+    await touch('touchEnd');
+    await phonePage.waitForFunction(
+      (id) => Math.abs(document.getElementById(id).getBoundingClientRect().top) < 2,
+      id,
+    );
+  }
   // A high velocity swipe should settle on exactly the preceding section.
   for (const id of ['studio', 'services', 'work', 'home']) {
     await phonePage.waitForTimeout(160);

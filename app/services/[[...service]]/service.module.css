@@ -172,9 +172,26 @@
 }
 .page summary::after {
   content: '+';
+  transition: transform 0.4s var(--zcurve);
 }
 .page details[open] summary::after {
-  content: '−';
+  transform: rotate(45deg);
+}
+.page details > div {
+  overflow: hidden;
+}
+.page details::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.48s var(--zcurve), opacity 0.3s, content-visibility 0.48s allow-discrete;
+}
+.page details[open]::details-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+:global(html[data-reduced-motion]) .page details::details-content {
+  transition: none;
 }
 .page details p {
   padding-block: 18px;

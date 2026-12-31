@@ -2227,7 +2227,7 @@ dialog.zBrief::backdrop {
   letter-spacing: -0.01em;
   min-width: 0;
 }
-.zSheet :is(input, select, textarea) {
+.zSheet :is(input:not([type='hidden']), select, textarea) {
   display: block;
   padding: 7px 0 11px;
   border: 0;

@@ -364,14 +364,22 @@ html[data-reduced-motion] {
   margin-top: 12px;
   min-width: 116px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .enquirySent {
-    animation: confirm-enquiry 0.45s var(--zcurve);
-  }
-  .enquirySent path {
-    stroke-dasharray: 1;
-    animation: draw-check 0.48s 0.12s var(--zcurve) backwards;
-  }
+.enquirySent svg {
+  animation: confirm-mark 0.56s var(--zcurve) backwards;
+}
+.enquirySent path {
+  stroke-dasharray: 1;
+  animation: draw-check 0.42s 0.16s var(--zcurve) backwards;
+}
+.enquirySent h2,
+.enquirySent p,
+:is(.desk, .zSheet) .enquirySent .pill {
+  animation: confirm-enquiry 0.52s var(--zcurve) 0.14s backwards;
+}
+.enquirySent p { animation-delay: 0.21s; }
+:is(.desk, .zSheet) .enquirySent .pill { animation-delay: 0.28s; }
+@keyframes confirm-mark {
+  from { opacity: 0; transform: translateY(12px) scale(0.65); }
 }
 @keyframes confirm-enquiry {
   from {

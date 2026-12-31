@@ -9,6 +9,7 @@ export default function ProjectMenu() {
   const sheet = useRef<HTMLElement>(null);
   const [source, setSource] = useState<HTMLAnchorElement | null>(null);
   const [need, setNeed] = useState('');
+  const [draftId, setDraftId] = useState(0);
   const ink = useRef<HTMLSpanElement>(null);
   const reverse = useRef<(() => void) | null>(null);
   const closing = useRef(false);
@@ -29,10 +30,12 @@ export default function ProjectMenu() {
       event.preventDefault();
       const service = new URL(link.href).searchParams.get('need');
       const panel = dialog.current!;
+      const sent = panel.querySelector('.enquirySent');
+      if (sent) setDraftId((id) => id + 1);
       const filled = Array.from(panel.querySelectorAll<HTMLInputElement>('input,textarea')).some(
         (field) => field.value.length,
       );
-      if (service || !filled) {
+      if (sent || service || !filled) {
         setNeed(service || '');
       }
       setSource(link);
@@ -50,7 +53,7 @@ export default function ProjectMenu() {
     const underline = parseFloat(style.borderBottomWidth) > 0;
     const color = underline ? style.borderBottomColor : style.backgroundColor;
     const quiet = motionPreference().matches;
-    el.querySelector<HTMLButtonElement>('.zSummary:not([inert]) .line')?.click();
+    el.querySelector<HTMLButtonElement>('.zSummary:not([inert]) [data-edit]')?.click();
     el.dataset.phase = 'opening';
     el.showModal();
     panel.scrollTop = 0;
@@ -116,6 +119,10 @@ export default function ProjectMenu() {
     );
     function dismiss() {
       el.close();
+      if (el.querySelector('.enquirySent')) {
+        setDraftId((id) => id + 1);
+        setNeed('');
+      }
       closing.current = false;
       setSource(null);
       source?.focus({ preventScroll: true });
@@ -171,7 +178,7 @@ export default function ProjectMenu() {
             ×
           </button>
         </div>
-        <Draft compact onClose={close} need={need} onNeed={setNeed} fromServices={!!need} />
+        <Draft key={draftId} compact onClose={close} need={need} onNeed={setNeed} fromServices={!!need} />
       </section>
     </dialog>
   );

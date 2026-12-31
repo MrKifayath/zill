@@ -157,7 +157,7 @@ export default async function ServicesPage(props: Props) {
                 {item.faq.map(([q, a]) => (
                   <details key={q}>
                     <summary>{q}</summary>
-                    <p>{a}</p>
+                    <div><p>{a}</p></div>
                   </details>
                 ))}
                 <a className={s.cta + ' zProject'} href={link}>

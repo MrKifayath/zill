@@ -42,12 +42,22 @@ export default function Draft({
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok || !(await response.json()).ok) throw Error();
-      setDelivery('accepted');
-      setStatus('');
     } catch {
       setDelivery('failed');
       setStatus('We couldn’t confirm delivery. Retry or copy your draft.');
+      return;
     }
+    const review = summary.current?.parentElement;
+    if (review?.getClientRects().length && !document.documentElement.hasAttribute('data-reduced-motion')) {
+      const exit = review.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }],
+        { duration: 210, easing: 'cubic-bezier(.45,0,.8,.45)', fill: 'forwards' },
+      );
+      await exit.finished.catch(() => {});
+      exit.cancel();
+    }
+    setDelivery('accepted');
+    setStatus('');
   }
   const plane = useRef<HTMLDivElement>(null);
   const origin = useRef<DOMRect | null>(null);
@@ -139,7 +149,7 @@ export default function Draft({
             <Reveal>{privacy ? 'Privacy request.' : 'Plan a project.'}</Reveal>
           </h1>
         )}
-        {enabled && <input hidden ref={company} name="company" autoComplete="off" />}
+        {enabled && <input type="hidden" ref={company} name="company" autoComplete="off" />}
         {!compact && !enabled && (
           <p className="draft-notice">Draft only. Nothing is sent. You can review and copy your brief.</p>
         )}
@@ -269,6 +279,7 @@ export default function Draft({
                 <button
                   type="button"
                   className="line"
+                  data-edit
                   disabled={delivery === 'pending'}
                   onClick={() => change(null)}
                 >

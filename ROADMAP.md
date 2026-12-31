@@ -39,10 +39,10 @@ Review staged routes, media, sealed previews and tests for private content. Publ
 | --- | --- | --- |
 | GoDaddy domain | Purchased. Live routing still needs verification. | Connect both hostnames to the production host, then verify TLS and redirects. |
 | Google submission and Search Console | Domain property verified through GoDaddy by the owner. Initial reports processing. | Keep the TXT record. Submit the production sitemap after launch. |
-| Bing Webmaster Tools | Pending | Import the verified Google property or verify separately. Check Bing's sitemap report. |
-| XML sitemap | Built and checked locally | Verify the live file has 19 approved URLs. |
+| Bing Webmaster Tools | Imported, sitemap successful | Monitor indexing. |
+| XML sitemap | 20 production URLs verified | Recheck Google’s fetch report. |
 | Open Graph and X cards | Built and checked locally on all 19 pages | Test live previews. Each finance case has its own demo cover. |
-| IndexNow | Optional, not integrated | Revisit when projects or service pages change regularly. |
+| IndexNow | GitHub Actions after Vercel success on main | Run node scripts/indexnow.mjs for a dry run. The first run or a cache miss checks and submits all canonical pages. Later runs compare text, links, media URLs and metadata. |
 | Microsoft Clarity | Optional, not installed | Consider a limited usability study after launch. |
 | Resend | Domain setup reported complete. Server handler implemented and mock tested. | Owner sets production credentials at deployment. Verify delivery and replies. |
 

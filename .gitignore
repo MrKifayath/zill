@@ -15,6 +15,7 @@ next-env.d.ts
 
 # Private reference library and pre-redesign snapshot
 /Zill-Archive/
+/.indexnow.json
 /brand/
 /crumb-and-co/
 /spin-cycle/

@@ -21,13 +21,7 @@ export default function CasaStudy() {
           <p>We modelled the entrance in Blender and saved the sunlight and shadows in a texture so the browser could reuse them. In Three.js, the camera passes under an olive branch and turns towards the sea. A short wall hides the first home until you make that turn.</p>
         </div>
       </div>
-      <figure id="film">
-        <video className={styles.film} preload="none" controls playsInline muted
-          aria-label="A silent walkthrough from the entrance to Riva at night"
-          poster="/art/casa-entrance.webp" src="/art/casa-sole.mp4" />
-        <figcaption><span>Casa Sole &nbsp; / &nbsp; Walkthrough</span><span>Silent film</span></figcaption>
-      </figure>
-      <div className={styles.story}>
+      <div id="homes" className={styles.story}>
         <div>
           <p className={styles.label}>Art direction &nbsp; / &nbsp; Spatial design</p>
           <h2>Four ways to<br />see a home.</h2>
@@ -40,7 +34,7 @@ export default function CasaStudy() {
       <div className={styles.grid}>
         {homes.map(([slug, name, location, alt], i) => (
           <figure key={slug}>
-            <Image src={'/art/casa-' + slug + '.webp'} alt={alt} width={1100} height={619} unoptimized />
+            <Image src={'/art/casa-' + slug + '.webp'} alt={alt} width={2400} height={1350} unoptimized />
             <figcaption><span>0{i + 1} &nbsp; / &nbsp; {name}</span><span>{location}</span></figcaption>
           </figure>
         ))}

@@ -1,3 +1,4 @@
+import { blueHour, Follower } from './intro';
 import { clamp, ease, type Playback } from './optics';
 
 // Sample the same curved horizon as gallery.glsl. Its centre reaches halfway
@@ -23,139 +24,281 @@ function covered(front: number, aspect: number) {
   return area >= 12;
 }
 
+type Crossing = { from: number; to: number; threshold: number };
+
 export function workSnap(mode: Playback, signal: AbortSignal, request: () => void) {
-  let previousY = window.scrollY;
-  let armed = false,
-    jumping = false;
-  type Stop = 'work' | 'services' | 'studio' | 'servicesEnd';
-  let ride: { from: number; start: number; last: number; stop: Stop; direction: number } | undefined;
+  let previousY = scrollY;
+  let jumping = false;
+  let drag:
+    | { x: number; y: number; origin: number; top: number; time: number; speed: number; edge?: Crossing }
+    | undefined;
   let lastWheel = -Infinity;
-  // Only consume the remaining ticks of the gesture that started this snap.
-  // A new gesture, a reversal, horizontal scrolling or zoom always belongs to the user.
-  function absorbTail(event: WheelEvent) {
-    if (
-      !ride ||
-      event.ctrlKey ||
-      Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
-      (event.target instanceof Element && event.target.closest('.zTray,dialog'))
-    )
-      return;
-    if (performance.now() - lastWheel > 160 || event.deltaY * ride.direction < 0) {
-      interrupt();
-      return;
-    }
-    if (event.cancelable) event.preventDefault();
+  let lastFrame = 0;
+  let target: number | undefined;
+  let settling = false;
+  let start = 0;
+  let edges: Crossing[] = [];
+  let lastAspect = 0;
+  let workFraction = 0;
+  let wheelEdge: Crossing | undefined;
+  const position = new Follower(previousY, 25);
+
+  function adjacent(y: number, direction: number) {
+    return edges.find((edge) => (edge.to - y) * direction > 1 && (edge.to - edge.from) * direction > 0);
   }
-  const interrupt = () => {
-    window.removeEventListener('wheel', absorbTail, true);
-    ride = undefined;
-    armed = false;
-  };
-  const manual = () => {
+  function interrupt() {
+    target = undefined;
+    settling = false;
+  }
+  function manual() {
     jumping = false;
-  };
+    wheelEdge = drag = undefined;
+    interrupt();
+  }
+  function settle(to: number, now: number) {
+    if (target === undefined) {
+      position.reset(scrollY);
+      lastFrame = now;
+    }
+    // A single response carries the wheel's velocity into the automatic settle.
+    start = target === undefined ? now : now - 145;
+    settling = true;
+    target = to;
+    request();
+  }
+
   document.addEventListener(
     'click',
     (e) => {
       if (!e.defaultPrevented && (e.target as Element).closest('a[href^="#"]')) {
-        interrupt();
+        manual();
         jumping = true;
       }
     },
     { signal },
   );
-  window.addEventListener('scrollend', manual, { signal });
   window.addEventListener(
-    'wheel',
+    'scrollend',
+    () => {
+      jumping = false;
+    },
+    { signal },
+  );
+  window.addEventListener('pointerdown', manual, { signal });
+  window.addEventListener('keydown', manual, { signal });
+  window.addEventListener('resize', manual, { signal });
+  mode.addEventListener('change', manual, { signal });
+
+  // Keep vertical drags attached to the finger. Browser flings can travel
+  // several screens, so project release velocity only within the next edge.
+  window.addEventListener(
+    'touchstart',
     (e) => {
       manual();
-      lastWheel = performance.now();
-      if (ride && e.deltaY * ride.direction < 0) interrupt();
+      if (
+        mode.matches ||
+        e.touches.length !== 1 ||
+        (visualViewport?.scale ?? 1) > 1 ||
+        (e.target instanceof Element && e.target.closest('.zTray,dialog,input,textarea,select')) ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      const { clientX: x, clientY: y } = e.touches[0];
+      drag = { x, y, origin: scrollY, top: scrollY, time: e.timeStamp, speed: 0 };
     },
     { passive: true, signal },
   );
   window.addEventListener(
-    'pointerdown',
-    () => {
-      manual();
-      interrupt();
+    'touchmove',
+    (e) => {
+      if (!drag) return;
+      if (!e.cancelable || e.touches.length !== 1) {
+        drag = undefined;
+        return;
+      }
+      const { clientX: x, clientY: y } = e.touches[0];
+      const delta = drag.y - y;
+      if (!drag.edge && Math.abs(x - drag.x) >= Math.abs(delta)) {
+        drag = undefined;
+        return;
+      }
+      const direction = Math.sign(delta);
+      const edge = adjacent(drag.origin, direction);
+      if (!edge && !drag.edge) {
+        drag = undefined;
+        return;
+      }
+      e.preventDefault();
+      drag.edge = edge;
+      const top = edge
+        ? drag.origin + direction * Math.min(Math.abs(delta), Math.abs(edge.to - drag.origin))
+        : drag.origin;
+      const elapsed = Math.max(8, e.timeStamp - drag.time);
+      drag.speed = 0.3 * drag.speed + (0.7 * (top - drag.top)) / elapsed;
+      drag.time = e.timeStamp;
+      drag.top = top;
+      request();
     },
-    { signal },
+    { passive: false, signal },
   );
   window.addEventListener(
-    'keydown',
-    () => {
-      manual();
-      interrupt();
+    'touchend',
+    (e) => {
+      const finger = drag;
+      drag = undefined;
+      if (!finger?.edge) return;
+      const { edge, top } = finger;
+      const dir = Math.sign(edge.to - edge.from);
+      const velocity = e.timeStamp - finger.time < 85 ? finger.speed : 0;
+      const coast = Math.max(-innerHeight * 0.26, Math.min(innerHeight * 0.26, velocity * 105));
+      const projected = top + coast;
+      window.scrollTo({ top, behavior: 'instant' });
+      previousY = scrollY;
+      if ((projected - edge.threshold) * dir >= 0 && (edge.to - top) * dir > 0.5) {
+        settle(edge.to, performance.now());
+      } else if (coast * dir > 0 && (edge.to - projected) * dir > 0) {
+        position.reset(scrollY);
+        lastFrame = performance.now();
+        target = projected;
+      }
+      request();
     },
-    { signal },
+    { passive: true, signal },
   );
-  window.addEventListener('resize', interrupt, { signal });
-  mode.addEventListener('change', interrupt, { signal });
+  window.addEventListener('touchcancel', manual, { signal });
+
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (
+        mode.matches ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        !e.cancelable ||
+        Math.abs(e.deltaX) >= Math.abs(e.deltaY) ||
+        (e.target instanceof Element && e.target.closest('.zTray,dialog')) ||
+        document.querySelector('dialog[open]') ||
+        !edges.length
+      )
+        return;
+
+      const now = performance.now();
+      const dir = Math.sign(e.deltaY);
+      // Latch a destination per wheel burst, including momentum after landing.
+      // A reversal always starts a new gesture, without a fixed scroll lock.
+      const fresh = now - lastWheel > 175;
+      lastWheel = now;
+      jumping = false;
+      e.preventDefault();
+      if (target !== undefined && (target - scrollY) * dir < 0) interrupt();
+      if (settling && target !== undefined && Math.abs(target - scrollY) > 2) return;
+      if (!wheelEdge || fresh || (wheelEdge.to - wheelEdge.from) * dir < 0)
+        wheelEdge = adjacent(scrollY, dir);
+      if (!wheelEdge) {
+        // Tall contact pages still have content below the final anchor.
+        if (dir > 0) window.scrollBy({ top: e.deltaY, behavior: 'instant' });
+        return;
+      }
+      if ((wheelEdge.to - scrollY) * dir <= 1) return;
+      if (settling) interrupt();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+      const intent = (target ?? scrollY) + e.deltaY * unit;
+      if ((intent - wheelEdge.threshold) * dir >= 0) {
+        settle(wheelEdge.to, now);
+      } else {
+        if (target === undefined) {
+          position.reset(scrollY);
+          lastFrame = now;
+        }
+        target = intent;
+        request();
+      }
+    },
+    { passive: false, signal },
+  );
 
   return (
     now: number,
-    front: number,
     aspect: number,
-    destination: number,
-    servicesTop: number,
-    studioTop: number,
+    work: number,
+    services: number,
+    studio: number,
+    contact: number,
   ) => {
-    const y = window.scrollY;
-    // Anchors stay in document flow. A tall section can scroll freely
-    // until the leading edge of its successor crosses the viewport centre.
+    const y = scrollY;
     const last = previousY;
     previousY = y;
     if (mode.matches || jumping || document.querySelector('dialog[open]')) {
-      if (ride || armed) interrupt();
-      return;
-    }
-    const half = innerHeight / 2;
-    const stops = {
-      work: destination,
-      services: servicesTop,
-      studio: studioTop,
-      // For tall Services grids, return to the last screen, leaving every tile reachable.
-      servicesEnd: Math.max(servicesTop, studioTop - innerHeight),
-    };
-    const forward = (top: number) => last < top - half && y >= top - half && y < top - 0.5;
-    // Re-evaluate a new gesture even if it arrived on the last easing frames.
-    if (ride && (y - ride.last) * ride.direction < -2) interrupt();
-    if (y >= destination) armed = false;
-    if (!ride && front < 0.36) armed = true;
-    if (!ride) {
-      let stop: Stop | undefined;
-      if (forward(studioTop)) stop = 'studio';
-      else if (
-        last > studioTop - half &&
-        y <= studioTop - half &&
-        y > stops.servicesEnd + 0.5 &&
-        last <= studioTop + half
-      )
-        stop = 'servicesEnd';
-      else if (forward(servicesTop)) stop = 'services';
-      else if (armed && y < destination && covered(front, aspect)) stop = 'work';
-      if (!stop) return;
-      armed = false;
-      ride = { from: y, last: y, start: now, stop, direction: Math.sign(stops[stop] - y) };
-      if (stop !== 'work')
-        window.addEventListener('wheel', absorbTail, { capture: true, passive: false, signal });
-    }
-    const end = stops[ride.stop];
-    const dir = ride.direction;
-    const delta = (y - ride.last) * dir;
-    if (delta > innerHeight * 0.8 || (ride.stop === 'work' && y >= end)) {
       interrupt();
       return;
     }
-    const t = clamp((now - ride.start) / (ride.stop === 'work' ? 860 : 720));
-    const interpolated = ride.from + (end - ride.from) * (1 - (1 - t) ** 4 * (1 + 4 * t));
-    // Let native touch momentum advance the motion, but never overrun the selected section.
-    const position =
-      dir > 0 ? Math.min(end, Math.max(y, interpolated)) : Math.max(end, Math.min(y, interpolated));
-    window.scrollTo({ top: position, behavior: 'instant' });
-    previousY = ride.last = window.scrollY;
-    if (t === 1) interrupt();
+
+    // On tall sections, leave every row reachable before the next reveal.
+    const h = innerHeight;
+    if (lastAspect !== aspect) {
+      lastAspect = aspect;
+      // Invert the visible Blue Hour horizon once per viewport shape.
+      let low = 0,
+        high = 1;
+      for (let i = 0; i < 14; i++) {
+        const mid = (low + high) / 2;
+        if (covered(blueHour(mid), aspect)) high = mid;
+        else low = mid;
+      }
+      workFraction = high;
+    }
+    const servicesEnd = Math.max(services, studio - h);
+    const studioEnd = Math.max(studio, contact - h);
+    const edge = (from: number, to: number, fraction: number) => ({
+      from,
+      to,
+      threshold: from + (to - from) * fraction,
+    });
+    edges = [
+      edge(0, work, workFraction),
+      edge(work, services, 0.5),
+      edge(servicesEnd, studio, 0.4),
+      edge(studioEnd, contact, 0.3),
+      edge(contact, studioEnd, 0.3),
+      edge(studio, servicesEnd, 0.4),
+      edge(services, work, 0.5),
+      edge(work, 0, 0.4),
+    ];
+
+    const dir = Math.sign(y - last);
+    if (drag?.edge) {
+      window.scrollTo({ top: drag.top, behavior: 'instant' });
+      previousY = scrollY;
+      return;
+    }
+    if (dir && target !== undefined) {
+      if (settling && (target - y) * dir > 0) position.reset(y);
+      else interrupt();
+    }
+    // Native keyboard and touch input share the same boundaries. Ignore
+    // direct anchor jumps and browser-restored scroll positions.
+    if (!settling && dir) {
+      const edge = adjacent(last, dir);
+      if (
+        edge &&
+        (edge.to - y) * dir > 1 &&
+        (y - edge.threshold) * dir >= 0 &&
+        (last - edge.threshold) * dir < 0
+      )
+        settle(edge.to, now);
+    }
+
+    if (target === undefined) return;
+    const dt = clamp((now - lastFrame) / 40) * 0.04;
+    lastFrame = now;
+    // Soften the initial acceleration from rest, then decay to zero speed
+    // without a bounce. Small manual steps stay closely coupled to the wheel.
+    const rate = settling ? 12.5 * (0.34 + 0.66 * ease((now - start) / 145)) : 25;
+    const next = position.advance(target, dt, rate);
+    const reached = Math.abs(next - target) < 0.5 || (next - target) * (y - target) <= 0;
+    window.scrollTo({ top: reached ? target : next, behavior: 'instant' });
+    previousY = scrollY;
+    if (reached) interrupt();
     else request();
   };
 }
@@ -169,4 +312,61 @@ export function dimensions(width: number, height: number) {
   // width remains inside the frame. On phones the side centres meet the edges.
   const pitch = portrait ? width * 0.495 : ((width * 0.498 + card * 0.245) * angle) / Math.sin(2 * angle);
   return { pitch, angle, card, axis: portrait ? 0.369 : 0.395 };
+}
+
+export function studioMotion(
+  mode: Playback,
+  services: HTMLElement,
+  el: HTMLElement,
+  contact: HTMLElement,
+) {
+  const page = el.querySelector<HTMLElement>('.zStudioPage')!;
+  const invitation = contact.querySelector<HTMLElement>('.zContactPage')!;
+  const topLinks = invitation.querySelector<HTMLElement>('.zTop')!;
+  const inviteButton = invitation.querySelector<HTMLElement>('.zButton')!;
+
+  // Section boxes are anchors. Only their inner surfaces move, so their
+  // measured positions never include a transform from the previous frame.
+  let previousEntry = -1;
+  const mobile = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+  return function layout(top: number, next: number, height: number) {
+    const h = innerHeight;
+    const enter = mode.matches ? 1 : clamp(1 - top / h);
+    const leave = mode.matches ? 0 : clamp(1 - next / h);
+    if (previousEntry !== enter) {
+      previousEntry = enter;
+      const stage = (name: string, a: number, b: number) =>
+        el.style.setProperty('--' + name, ease((enter - a) / (b - a)).toFixed(4));
+      // Reveal from the bottom upwards, following the trailing edge of Services.
+      stage('last', 0.04, 0.55);
+      stage('process', 0, 0.36);
+      stage('split', 0.19, 0.64);
+      stage('copy', 0.2, 0.61);
+      stage('title', 0.6, 0.92);
+      services.style.setProperty('--peel', String(Math.sin(Math.PI * enter)));
+      page.style.setProperty('--shade', String(0.16 * (1 - ease(enter))));
+    }
+
+    // Hold the lower page behind Services. After its final row is visible,
+    // Studio recedes as one sheet, then clears the centred invitation.
+    const tuck = clamp(top / h) * h * 0.86;
+    const round = ease(leave / 0.43);
+    const retreat = ease((leave - 0.26) / 0.72);
+    const shrink = mobile.matches
+      ? 1 - 0.205 * round - 0.14 * retreat
+      : 1 - 0.105 * round - 0.075 * retreat;
+    const lift = h * (leave - ease((leave - 0.29) / 0.7));
+    page.style.transform = mode.matches
+      ? 'none'
+      : 'translateY(' + (lift - tuck) + 'px) scale(' + shrink + ')';
+    const crop = leave > 0 ? Math.max(0, height - h) : 0;
+    page.style.clipPath = leave > 0 ? 'inset(' + crop + 'px 0 0 round ' + round * 44 + 'px)' : 'none';
+    const uncovered = mode.matches ? 1 : leave;
+    invitation.style.setProperty('--uncover', String(uncovered));
+    topLinks.style.pointerEvents = uncovered < 0.8 ? 'none' : '';
+    inviteButton.style.pointerEvents = uncovered < 0.55 ? 'none' : '';
+    invitation.style.transform = mode.matches
+      ? 'none'
+      : 'translateY(' + -Math.min(h, Math.max(0, next)) + 'px)';
+  };
 }

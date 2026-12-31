@@ -77,7 +77,7 @@
 .book .screens img {position:absolute;inset:0;opacity:0;height:100%;aspect-ratio:1.6}
 .book .screens img[aria-hidden=false] {opacity:1}
 .book .tour figcaption {margin-top:1.4em;max-width:none}
-@media(prefers-reduced-motion:no-preference) {
+@media (scripting: enabled) {
   :global(html:not([data-reduced-motion])) .screens img {transition:opacity .42s}
 }
 @media(max-width:760px) {

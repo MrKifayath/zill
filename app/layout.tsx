@@ -1,13 +1,9 @@
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/inter';
 import './globals.css';
-import './stage.css';
-import './pages.css';
-import './movement.css';
-import './scenes.css';
-import './edition.css';
+import './enquire/form.css';
 import './zill/site.css';
-import Scenes from './Scenes';
+import ProjectTravel from './zill/ProjectTravel';
 
 export const metadata = {
   title: 'Zill Studios — Independent design and development',
@@ -17,22 +13,10 @@ export const metadata = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* Restore the saved palette before the first paint on a return visit. */}
-        <script dangerouslySetInnerHTML={{ __html: `
-          try {
-            const mode = new URLSearchParams(location.search).get('motion');
-            const choice = mode === 'full' || mode === 'reduce' ? mode : localStorage.getItem('studio-motion');
-            if (choice === 'reduce' || (choice !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-              document.documentElement.setAttribute('data-reduced-motion', '');
-            }
-          } catch {}
-        ` }} />
-      </head>
+    <html lang="en" data-full-motion="" suppressHydrationWarning>
       <body>
         {children}
-        <Scenes />
+        <ProjectTravel />
       </body>
     </html>
   );

@@ -15,7 +15,7 @@ export default function FinishViewer() {
   const [finish, setFinish] = useState(finishes[0]);
   const [view, setView] = useState(views[0]);
   return (
-    <figure className={styles.viewer} aria-label="Compare Forma 75 finishes">
+    <figure id="finishes" className={styles.viewer} aria-label="Compare Forma 75 finishes">
       <div className={styles.render} data-finish={finish}>
         <Image src={'/art/forma-' + finish.toLowerCase() + view.suffix + '.webp'}
           alt={'Forma 75 in ' + finish + ', ' + view.name} width={1800} height={1120} unoptimized />

@@ -109,7 +109,7 @@ void main(){
  for(int j=0;j<=6;++j){
   float ord=mid+float((j%2==0?1:-1)*((7-j)/2));
   float d=ord-phase;
-  float id=mod(ord,5.);
+  float id=mod(ord,float(textureSize(thumbs,0).z));
   float u=d*angle;
   vec2 ctr=vec2(size.x*.5+sin(u)*pitch/angle,rail*size.y+(1.-cos(u))*pitch/angle);
   float focus=1.-smoothstep(0.,.93,abs(d));
@@ -130,22 +130,14 @@ void main(){
   vec2 p=mat2(cos(u),-sin(u),sin(u),cos(u))*s/cw;
   vec2 halfSize=vec2(.5,.644);
   float aa=1.05/cw;
-  // The 33 degree seam matches the cut in the wordmark.
-  float line=p.y+.643*p.x-.108;
-  float split=focus*(.008+.021*hot*near+.031*pulse)*motion;
-  float diagonal=sign(line);
-  vec2 z=p;
-  z.x+=diagonal*split*.67;
-  z.y-=diagonal*split*.6;
-  float sd=max(rect(z,halfSize,.042),split>.001?split*.53-abs(line)-.002:-1.);
+  float sd=rect(p,halfSize,.042);
   float shadow=rect(p-vec2(.003,.066),halfSize,.06);
   col*=1.-.31*arrive*exp(-9.*max(shadow,0.));
   if(sd<aa){
-   vec2 tex=z+vec2(.5,.644);
+   vec2 tex=p+vec2(.5,.644);
    tex/=vec2(1.,1.288);
    tex=.5+(tex-.5)*(.98-.055*near*hot);
-   if(id==3.)tex=.5+(tex-.5)*.72;
-   vec2 normal=normalize(z*vec2(1.,.69)+.00001);
+   vec2 normal=normalize(p*vec2(1.,.69)+.00001);
    float bevel=band(sd+.012,.013);
    tex-=normal*(.017*bevel+.025*lens);
    tex.y+=.19*lens*tex.y*(1.-tex.y)*sin(5.*tex.y);
@@ -153,7 +145,7 @@ void main(){
    vec2 ca=vec2(.004*lens+.002*bevel,0.);
    paint.r=textureLod(thumbs,vec3(tex+ca,id),0.).r;
    paint.b=textureLod(thumbs,vec3(tex-ca,id),0.).b;
-   paint+=vec3(.72,.89,1.)*(.22*band(sd,.004)+.052*bevel+.17*focus*band(line,.027)*motion);
+   paint+=vec3(.72,.89,1.)*(.22*band(sd,.004)+.052*bevel);
    paint*=.925+.075*focus+.06*near*hot;
    col=mix(col,paint,1.-smoothstep(-aa,aa,sd));
   }

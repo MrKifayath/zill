@@ -48,7 +48,14 @@
 }
 .study:has(.viewer) {background:#171520}
 .study:has(.compare) {background:#101419}
-.study:has(.compare) .grid img {aspect-ratio:auto}
+.step a {display:block;cursor:zoom-in}
+.step [data-focus] {position:relative; overflow:hidden;aspect-ratio:2/1;border-radius:14px;background:#101419}
+.study .step [data-focus] img {aspect-ratio:auto;object-fit:cover;object-position:top;border-radius:0;transform-origin:0 0}
+.step [data-focus=modes] img {transform:scale(1.43) translate(-20%, -15%)}
+.step [data-focus=trim] img {transform:scale(1.56) translate(-8%, -40%)}
+.step [data-focus=export] img {transform:scale(2.44) translate(-59.1%, -3%)}
+.step [data-focus=gpu] img {transform:scale(2.05) translate(-51.2%, -3%)}
+.step a:hover figcaption span:last-child {color:var(--lemon);opacity:1}
 .compare {max-width:122svh;margin:auto}
 .controls {
   display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -64,7 +71,7 @@
 .frame > div {position:absolute;inset:0}
 /* All three captures share the same viewer origin and pixel dimensions. */
 .study .frame img {
-  position:absolute;width:146.265%;max-width:none;height:auto;aspect-ratio:auto;
+  position:absolute;width:146.265%;max-width:none;height:auto;aspect-ratio:auto 1919 / 1030;
   left:-17.073%;top:-23.951%;border-radius:0;
 }
 .frame > span {
@@ -115,6 +122,19 @@
 .credits a:hover {color:var(--lemon)}
 .end {flex-wrap:wrap;gap:1.5em;margin-top:8vw;padding:2em 0 1em;border-top:1px solid #ffffff40}
 .end .launch {margin:0}
+.study {padding-bottom:max(120px,16svh)}
+.related,.disclosure{display:flex;align-items:center;flex-wrap:wrap;gap:16px 30px;margin-top:7svh;padding-block:25px;border-top:1px solid currentColor;font:500 clamp(14px,1.12vw,21px) Onest}
+.related a{border-bottom:1px solid;padding-block:6px}
+.study[data-finance]{background:#f6f5f1;color:#081d30;font-family:Onest}
+.study[data-finance] .label{color:#425a72}
+.study[data-finance] .story{margin:8svh 0 5svh}
+.study[data-finance] .story h2{font:600 clamp(42px,5.2vw,110px)/1.02 Onest;letter-spacing:-.068em}
+.study[data-finance] .end{border-color:#081d3044}
+.disclosure{justify-content:space-between;margin-top:0}
+.screen{background:#e0e8f1;border-radius:16px;padding:clamp(12px,4vw,80px)}
+.screen img{aspect-ratio:auto;object-fit:contain;width:100%;border-radius:0}
+.screen > button{display:block;width:100%;cursor:zoom-in}
+.demoLabel{display:flex;justify-content:space-between;gap:12px;text-align:left;font:500 clamp(12px,1vw,18px) Onest;margin-top:20px}
 .viewer {max-width: min(100%,111svh); margin:auto}
 .render {overflow:hidden;border-radius:clamp(10px,1.4vw,30px)}
 .render img {

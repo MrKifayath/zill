@@ -18,7 +18,7 @@
     "category": "Desktop app",
     "summary": "Remove video backgrounds without tracing each frame.",
     "detail": "Remove video backgrounds without frame-by-frame rotoscoping. A few clicks tell KORR what to keep. It handles the edges.",
-    "art": "korr-selection.webp",
+    "art": "korr-cover.webp",
     "desktop": "2:111",
     "case": "2:149",
     "mobile": "2:724"
@@ -26,16 +26,38 @@
   {
     "slug": "closexpay-invoicing",
     "name": "CloseXPay Invoicing",
-    "category": "Merchant tools",
-    "status": "Billing",
+    "category": "Invoicing platform",
+    "status": "Merchant software",
     "summary": "Create invoices, send PDFs and track payments in CloseXPay.",
-    "detail": "A billing tool inside the CloseXPay payment gateway for one-off invoices and recurring payments.",
-    "art": "closexpay-invoicing.svg",
+    "detail": "The client needed invoicing within a week. The platform grew to serve more than 30 merchants, from the first draft to recurring billing.",
+    "art": "finance/invoice0.webp",
     "story": [
       {
-        "label": "Work at CloseXPay",
-        "title": "From template to payment",
-        "copy": "Merchants can save a template, add items and generate a PDF to send by email. Once the invoice is out, they can check its payment status or set up a recurring payment."
+        "label": "Client brief",
+        "title": "A week to get billing started.",
+        "copy": "The initial request was a one-week turnaround for invoicing inside CloseXPay. The first question for a merchant opening the dashboard is how much is still owed. The ageing view separates overdue balances from amounts due this week, with a filter for the underlying invoices.",
+        "image": "finance/ageing-preview.webp",
+        "width": 1800,
+        "height": 1017,
+        "alt": "Invoice dashboard with ageing bands, client rows, payments and balances"
+      },
+      {
+        "label": "Recurring billing",
+        "title": "Which runs need a decision?",
+        "copy": "A scheduled invoice can go out automatically or wait for a merchant to review the draft. The schedule separates missed runs from the next seven days. Each template retains its own prices, and reminders help merchants follow up on unpaid invoices.",
+        "image": "finance/schedule-preview.webp",
+        "width": 1800,
+        "height": 882,
+        "alt": "Recurring invoice schedules, next runs and automatic delivery settings"
+      },
+      {
+        "label": "Engineering",
+        "title": "Keep the issued copy intact.",
+        "copy": "The NestJS service calculates line-level GST using decimal arithmetic and the place of supply. On issue, it saves the customer and supplier details alongside the invoice number for that financial year. Handlebars and Puppeteer render the PDF for delivery through AWS SES.",
+        "image": "finance/tax-preview.webp",
+        "width": 1800,
+        "height": 1015,
+        "alt": "Selected invoice with payment status, sharing controls and GST breakdown"
       }
     ]
   },
@@ -45,7 +67,7 @@
     "status": "Fictional concept",
     "category": "Brand & website",
     "summary": "A shared pastry inspired the logo, packaging and bakery site.",
-    "detail": "Two sisters, a small budget and a bakery in Bologna. We designed a lasting identity and a website the sisters could run themselves.",
+    "detail": "Two sisters opening a bakery in Bologna wanted a modern identity on a small budget. One pastry mark ties together the packaging, shopfront and website.",
     "art": "crumb/sharing-a-pastry.webp"
   },
   {
@@ -77,31 +99,71 @@
     "slug": "finmatrix-dashboard",
     "name": "FinMatrix",
     "category": "Payments dashboard",
-    "status": "Full stack",
+    "status": "Full-stack development",
     "summary": "Follow transactions, settlements and payouts in one dashboard.",
-    "detail": "A dashboard for the FinMatrix payment platform, from the first transaction through to settlement.",
-    "art": "finmatrix-dashboard.svg",
+    "detail": "A merchant dashboard built from scratch, connecting the available balance to transactions, invoices, settlements and payouts.",
+    "art": "finance/matrix0.webp",
     "story": [
       {
-        "label": "Work at CloseXPay",
-        "title": "One view of the payment cycle",
-        "copy": "The dashboard brings invoices, incoming payments and payouts together. The work covered the Next.js interface and NestJS APIs, including sign-in and permissions for different team roles."
+        "label": "Client brief",
+        "title": "What can I pay out today?",
+        "copy": "The client asked for a dashboard within a week. The summary gives immediate priority to a common distinction in payments. Money collected can still be awaiting settlement. The dark green panel places that figure beside the amount available for payout.",
+        "image": "finance/balance-preview.webp",
+        "width": 1800,
+        "height": 1014,
+        "alt": "FinMatrix overview with unsettled funds, available balance and recent transactions"
+      },
+      {
+        "label": "Transaction history",
+        "title": "Find the right window.",
+        "copy": "A merchant investigating a mismatch can narrow the ledger to a day, a previous month or a custom range across two months. The amount and net payable stay side by side while the calendar is open.",
+        "image": "finance/range-preview.webp",
+        "width": 1800,
+        "height": 989,
+        "alt": "Full FinMatrix transaction ledger with order IDs, net payments, status and date range picker"
+      },
+      {
+        "label": "Platform & access",
+        "title": "One month, end to end.",
+        "copy": "The full build took about a month, including the Next.js interface, NestJS REST APIs, PostgreSQL and deployment on AWS. The work included authentication, role-based permissions and integrated invoicing alongside transactions, payouts and settlements."
       }
     ]
   },
   {
     "slug": "closexpay-dashboard",
     "name": "CloseXPay",
-    "category": "Admin dashboard",
-    "status": "Full stack",
+    "category": "Payment gateway",
+    "status": "Full-stack development",
     "summary": "Check wallet balances and review collections and payouts.",
-    "detail": "The wallet and admin dashboard for CloseXPay’s payment gateway.",
-    "art": "closexpay-dashboard.svg",
+    "detail": "A merchant wallet and admin dashboard for tracking collections, payouts and settlements across payment gateways.",
+    "art": "finance/gateway0.webp",
     "story": [
       {
-        "label": "Work at CloseXPay",
-        "title": "Where the money moved",
-        "copy": "The overview separates incoming payments, payouts and settlements. Each group breaks down the totals by status so an operator can see which transactions need attention. The work included the wallet, admin interface and supporting APIs."
+        "label": "Payment operations",
+        "title": "Where did the money go?",
+        "copy": "A payment can succeed before the merchant receives a settlement. CloseXPay needed a way to see each step separately. The overview pairs the amount with a count for every status, so an operator can distinguish a single large failure from a pattern of smaller ones.",
+        "image": "finance/overview-preview.webp",
+        "width": 1800,
+        "height": 992,
+        "alt": "Payment overview with collection, payout and settlement totals and status counts"
+      },
+      {
+        "label": "Payment links",
+        "title": "Follow a single payment.",
+        "copy": "The payment links register puts the amount, creation time and current status on the same row. An operator can search by order or filter by status, then copy a pending link without creating another payment request.",
+        "image": "finance/links-preview.webp",
+        "width": 1800,
+        "height": 721,
+        "alt": "Payment links with merchant, amount, order ID, status and copy actions"
+      },
+      {
+        "label": "Wallet & payouts",
+        "title": "From totals to exceptions.",
+        "copy": "The work covered the Next.js wallet and admin interface and the NestJS APIs behind them. Webhooks update collection status across gateways. Bull queues backed by Redis handle payout retries, while the detail view separates pending, successful and failed amounts for reconciliation.",
+        "image": "finance/collections-preview.webp",
+        "width": 1800,
+        "height": 728,
+        "alt": "Collections transaction table with filters, merchant balances, GST and action buttons"
       }
     ]
   },

@@ -289,15 +289,6 @@ html[data-reduced-motion] *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-full-motion]):not(:has(.reel)) *,
-  html:not([data-full-motion]):not(:has(.reel)) *::before,
-  html:not([data-full-motion]):not(:has(.reel)) *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
 @media (scripting: none) {
   header .mobile,
   .enquiry form {

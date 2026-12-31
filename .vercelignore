@@ -1,0 +1,15 @@
+Zill-Archive/
+brand/
+review/
+.study/
+spin-cycle/
+spin-cycle-studio/
+crumb-and-co/
+.env*
+tests/
+scripts/
+*.log
+*.tsbuildinfo
+private/previews/*.webp
+private/previews/*.png
+private/previews/*.jpg

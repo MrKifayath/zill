@@ -1,0 +1,92 @@
+.identity {
+  background: #f6f5f1;
+  color: #0b1d30;
+  padding: 7svh clamp(20px, 4.16vw, 110px) 13svh;
+  display: grid;
+  grid-template-columns: 32.4% 1fr;
+  gap: 9svh 4.4vw;
+  font: 500 clamp(16px, 1.4vw, 26px)/1.4 Onest;
+  letter-spacing: -0.035em;
+}
+.identity small {
+  font:
+    500 clamp(11px, 0.86vw, 15px) 'Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.identity h2 {
+  font: 600 clamp(41px, 4.5vw, 100px)/1.02 Onest;
+  letter-spacing: -0.069em;
+  margin: 22px 0 26px;
+  text-wrap: balance;
+}
+.copy {
+  border-top: 1px solid #0b1d3038;
+  padding-top: 15px;
+  scroll-margin-top: 9svh;
+}
+.copy p {
+  margin-top: 21px;
+  text-wrap: pretty;
+}
+.image {
+  position: relative;
+  min-height: 32vw;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.image img {
+  object-fit: cover;
+}
+.identity[data-name='korr'] .image img {
+  object-position: top left;
+  /* Zoom the original screenshot without resampling a reduced preview. */
+  max-width: none;
+  width: min(182%, 1919px) !important;
+  height: auto !important;
+}
+.colors {
+  display: flex;
+  gap: 5px;
+  min-height: 16vw;
+}
+.colors > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  font-size: clamp(12px, 1.08vw, 21px);
+  letter-spacing: -0.02em;
+}
+.colors small {
+  color: #536072;
+}
+.colors i {
+  display: block;
+  flex: 1;
+  border-radius: 7px;
+  margin-bottom: 0.55em;
+  box-shadow: inset 0 0 0 1px #0b1d3012;
+}
+@media (max-width: 760px) {
+  .identity {
+    padding: 5svh 5vw 10svh;
+    display: flex;
+    flex-direction: column;
+    gap: 4svh;
+  }
+  .image {
+    min-height: 64vw;
+  }
+  .colors {
+    min-height: 41vw;
+    gap: 3px;
+  }
+  .colors small {
+    font-size: clamp(8px, 2.3vw, 12px);
+  }
+  .colors > div {
+    font-size: clamp(10px, 2.65vw, 14px);
+  }
+}

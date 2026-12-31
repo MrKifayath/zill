@@ -18,7 +18,7 @@ export default function FormaStudy() {
       <figure id="film">
         <video className={styles.film} width={1440} height={900} preload="none" controls playsInline muted
           aria-label="Silent demo of the seven-layer assembly, component details and finish selector"
-          poster="/art/forma-landing.webp" src="/art/forma-75.mp4" />
+          poster="/art/forma-landing.webp" ><source src="/art/forma-75.webm" type="video/webm"/><source src="/art/forma-75.mp4" type="video/mp4"/></video>
         <figcaption><span>Forma 75 &nbsp; / &nbsp; Product walkthrough</span><span>Silent film</span></figcaption>
       </figure>
       <div className={styles.story}>

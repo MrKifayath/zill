@@ -1,0 +1,255 @@
+.page {
+  --rule: 1px solid #10243a30;
+  --gap: clamp(18px, 4.16vw, 110px);
+  --space: clamp(60px, 7vw, 152px);
+  background: #f5f7f8;
+  color: #081d32;
+  min-height: 100svh;
+  padding: 0 var(--gap) max(125px, 16svh);
+  font:
+    500 clamp(15px, 1.22vw, 24px)/1.38 Onest,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: clamp(84px, 12svh, 128px);
+  border-bottom: var(--rule);
+}
+.head a:last-child {
+  padding: 12px 0;
+}
+.page h1,
+.page h2,
+.page h3,
+.next {
+  font:
+    610 clamp(56px, 6vw, 154px)/1.01 Onest,
+    sans-serif;
+  letter-spacing: -0.076em;
+  text-wrap: balance;
+}
+.page h1 {
+  margin: 0.33em 0 0.46em -0.047em;
+}
+.page h2,
+.next {
+  font-size: clamp(39px, 4.6vw, 106px);
+}
+.page h3 {
+  font-size: clamp(27px, 2.2vw, 48px);
+  letter-spacing: -0.055em;
+  margin: 1.6em 0 0.6em;
+}
+.page small {
+  font:
+    500 clamp(11px, 0.85vw, 18px) 'Plex Mono',
+    monospace;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.page p {
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+.hero,
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1.03fr;
+  gap: var(--gap);
+  align-items: center;
+  padding-block: var(--space);
+}
+.hero {
+  padding-block: clamp(30px, 5svh, 86px) max(95px, 13svh);
+}
+.hero h1 {
+  font-size: min(5.65vw, 10.5svh);
+}
+.hero p {
+  font-size: clamp(18px, 1.55vw, 34px);
+}
+.heroArt,
+.work a div {
+  display: block;
+  position: relative;
+  border-radius: clamp(12px, 1.45vw, 26px);
+  overflow: hidden;
+  background: #d1e8fa;
+}
+.heroArt {
+  height: clamp(440px, 67svh, 62vw);
+}
+.page img {
+  object-fit: cover;
+  transition: scale 0.9s cubic-bezier(0.21, 0.75, 0.17, 1);
+}
+.heroArt span {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  padding: 10px 17px;
+  background: #f3f8ffed;
+  border-radius: 35px;
+  font-size: 0.93em;
+}
+.cta {
+  display: inline-flex;
+  background: #0a2139;
+  color: white;
+  border-radius: 99px;
+  padding: 15px 24px;
+  margin-top: 2em;
+}
+.split {
+  border-top: var(--rule);
+  align-items: start;
+}
+.split h2 {
+  max-width: 14ch;
+}
+.split small + h2 {
+  margin-top: 0.5em;
+}
+.page ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.page li,
+.page summary {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  font-size: clamp(21px, 1.96vw, 44px);
+  padding: 17px 0;
+  border-bottom: var(--rule);
+  letter-spacing: -0.045em;
+}
+.page li small {
+  opacity: 0.64;
+}
+.process,
+.next {
+  display: block;
+  background: linear-gradient(117deg, #d3e9ff, #e9f4fc);
+  margin-inline: calc(-1 * var(--gap));
+  padding: var(--space) var(--gap);
+}
+.process > div,
+.work > div {
+  display: flex;
+  gap: 2.4vw;
+  margin-top: 3em;
+}
+.process article,
+.work a {
+  flex: 1;
+}
+.process article {
+  border-top: var(--rule);
+  padding-top: 20px;
+}
+.work {
+  padding-block: var(--space);
+}
+.work a {
+  font-size: clamp(22px, 2vw, 44px);
+  letter-spacing: -0.055em;
+}
+.work a div {
+  aspect-ratio: 1.55;
+  margin-bottom: 16px;
+}
+.work span {
+  float: right;
+}
+.page summary {
+  cursor: pointer;
+  justify-content: space-between;
+}
+.page summary::after {
+  content: '+';
+}
+.page details[open] summary::after {
+  content: '−';
+}
+.page details p {
+  padding-block: 18px;
+}
+.next small {
+  display: block;
+  margin-bottom: 20px;
+}
+.list a {
+  display: grid;
+  grid-template-columns: 4% 48% 1fr auto;
+  gap: 2vw;
+  align-items: center;
+  border-top: var(--rule);
+  padding: 2.6vw 0;
+}
+.list h2 {
+  font-size: clamp(28px, 3.2vw, 88px);
+  letter-spacing: -0.057em;
+}
+.list span {
+  font-size: 1.6em;
+}
+.page a:hover {
+  color: #125495;
+}
+.page .cta:hover {
+  color: #0a2139;
+  background: #c5e4fa;
+}
+@media (hover: hover) {
+  :global(html:not([data-reduced-motion])) .page a:hover img {
+    scale: 1.035;
+  }
+}
+@media (max-width: 760px) {
+  .hero,
+  .split,
+  .list a {
+    display: block;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 11.4vw, 77px);
+  }
+  .heroArt {
+    height: 76vw;
+    margin-top: 34px;
+  }
+  .hero {
+    padding-bottom: 50px;
+  }
+  .split h2 {
+    margin-bottom: 30px;
+  }
+  .process > div,
+  .work > div {
+    flex-direction: column;
+    gap: 35px;
+  }
+  .process h3 {
+    margin-top: 18px;
+  }
+  .page li {
+    gap: 18px;
+  }
+  .list a {
+    position: relative;
+    padding: 22px 0;
+  }
+  .list span {
+    position: absolute;
+    right: 0;
+    top: 14px;
+  }
+  .list h2 {
+    margin: 14px 0;
+  }
+}

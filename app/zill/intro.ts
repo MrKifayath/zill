@@ -14,12 +14,12 @@ export class Follower {
     this.speed = 0;
   }
 
-  advance(target: number, seconds: number) {
+  advance(target: number, seconds: number, rate = this.rate) {
     const gap = this.value - target;
-    const impulse = this.speed + gap * this.rate;
-    const decay = Math.exp(-this.rate * seconds);
+    const impulse = this.speed + gap * rate;
+    const decay = Math.exp(-rate * seconds);
     this.value = target + (gap + impulse * seconds) * decay;
-    this.speed = (this.speed - impulse * this.rate * seconds) * decay;
+    this.speed = (this.speed - impulse * rate * seconds) * decay;
     if (Math.abs(this.value - target) < 0.00015 && Math.abs(this.speed) < 0.003) this.reset(target);
     return this.value;
   }
@@ -87,11 +87,18 @@ export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSigna
     request();
   }
   // A slow GPU or a missing texture must never hold up the navigation.
-  const deadline = window.setTimeout(skip, 1400);
+  // Use the CSS clock to include time spent waiting for hydration.
+  const opening = hero
+    .querySelector('.zMark')!
+    .getAnimations()
+    .find((animation) => animation instanceof CSSAnimation && animation.animationName === 'zWaiting');
+  const mounted = performance.now();
+  const age = () => Number(opening?.currentTime ?? performance.now() - mounted);
+  const deadline = window.setTimeout(skip, Math.max(0, 2700 - age()));
   const glass = surface(
     canvas,
     'seam',
-    ['/zill/field.png'],
+    ['/zill/media/field.webp'],
     signal,
     () => {
       ready = true;
@@ -100,6 +107,7 @@ export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSigna
     },
     () => {
       ready = false;
+      clearTimeout(deadline);
       skip();
     },
   );
@@ -271,6 +279,8 @@ export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSigna
     last = now;
     if (started) elapsed = Math.min(duration, elapsed + delta);
     else {
+      // Only skip the sequence once the static fallback is already visible.
+      if (age() >= 2700) elapsed = duration;
       started = true;
       hero.dataset.started = '';
     }

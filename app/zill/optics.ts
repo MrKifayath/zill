@@ -110,6 +110,9 @@ export function surface(
       }
     }
     if (gl.getError() !== gl.NO_ERROR) throw Error('Could not load ' + scene + ' textures');
+    // The Services reveal only translates and dims the gallery. Reuse its
+    // composited frame while the cards and the refraction are stationary.
+    let previous: Values | undefined;
     draw = (values) => {
       const width = canvas.clientWidth,
         height = canvas.clientHeight;
@@ -120,7 +123,17 @@ export function surface(
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
+      } else if (
+        previous &&
+        Object.keys(values).every((key) => {
+          const a = values[key],
+            b = previous?.[key];
+          return a === b || (Array.isArray(a) && Array.isArray(b) && a[0] === b[0] && a[1] === b[1]);
+        })
+      ) {
+        return;
       }
+      previous = values;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(uniform(gallery ? 'size' : 'resolution'), w, h);
       for (const [key, value] of Object.entries(values)) {

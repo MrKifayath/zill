@@ -1,21 +1,16 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import projects from '../../projects.json';
-import { dimensions, workSnap } from './workMotion';
+import { galleries, getViewer, viewers, type Viewer } from '../work/galleries';
+import { dimensions, studioMotion, workSnap } from './workMotion';
 import { motionPreference } from '../motionPreference';
 import { blueHour, Follower, lift, mountIntro } from './intro';
 import { clamp, ease, surface } from './optics';
 
-const selection = [
-  ['casa-sole', 'casa-entrance'],
-  ['crumb-and-co', 'crumb/coffee-and-bakes'],
-  ['spin-cycle', 'spin-cycle/jacket'],
-  ['korr', 'korr-matte'],
-  ['forma-75', 'forma-lavender-dial'],
-].map(([slug, cover]) => ({
+const selection = galleries.map(({ slug }) => ({
   ...projects.find((p) => p.slug === slug)!,
-  image: '/art/' + cover + '.webp',
+  image: '/zill/media/' + slug + '-card.webp',
 }));
 
 const wrap = (n: number) => ((n % selection.length) + selection.length) % selection.length;
@@ -24,10 +19,19 @@ export default function Opening() {
   const root = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const chosen = selection[index];
-  const path = '/work/' + chosen.slug;
+  const [viewer, setViewer] = useState<Viewer>();
+  const link = (slug: string) => '/work/' + slug + (viewer ? '/' + viewer : '');
+  const path = link(chosen.slug);
 
   useEffect(() => {
     const mode = motionPreference();
+    const params = new URLSearchParams(location.search);
+    const preview =
+      process.env.NEXT_PUBLIC_ZILL_STUDIES === 'true' ? getViewer(params.get('viewer')) : undefined;
+    const initial = Math.max(
+      0,
+      selection.findIndex((item) => item.slug === params.get('pick')),
+    );
     const container = root.current!;
     const find = (s: string) => container.querySelector<HTMLElement>(s)!;
     const hero = find('.zHero'),
@@ -38,8 +42,11 @@ export default function Opening() {
       { signal } = events;
     let frame = 0,
       last = performance.now();
-    let phase = 0,
-      desired = 0,
+    let lastPhase = NaN,
+      lastWidth = 0,
+      lastHeight = 0;
+    let phase = initial,
+      desired = initial,
       over = 0,
       hover = 0,
       hot = 0,
@@ -55,58 +62,79 @@ export default function Opening() {
     const snap = workSnap(mode, signal, request);
     const services = document.getElementById('services')!;
     const studio = document.getElementById('studio')!;
+    const contact = document.getElementById('contact')!;
+    const renderStudio = studioMotion(mode, services, studio, contact);
+    const observer = new ResizeObserver(request);
+    observer.observe(services);
+    observer.observe(studio);
     const renderIntro = mountIntro(hero, mode, signal, request);
-    const lens = surface(
-      rail.querySelector('canvas')!,
-      'gallery',
-      selection.map((p) => p.image),
-      signal,
-      request,
-    );
+    let lens: ReturnType<typeof surface> | undefined;
+    function prepareWork() {
+      if (lens) return;
+      rail.dataset.near = 'true';
+      lens = surface(
+        rail.querySelector('canvas')!,
+        'gallery',
+        selection.map((p) => p.image),
+        signal,
+        request,
+      );
+    }
+    // Start the textures on intent, while the opening is still in view.
+    const shortcut = find('.zBase a');
+    for (const event of ['pointerenter', 'focus', 'pointerdown']) {
+      shortcut.addEventListener(event, prepareWork, { once: true, signal });
+    }
 
     function update(now: number) {
       frame = 0;
+      if (!initialized) setViewer(preview);
       const dt = Math.min(0.08, Math.max(0.001, (now - last) / 1000));
       last = now;
-      const end = work.getBoundingClientRect().top;
-      const progress = clamp(1 - end / work.offsetTop);
+      const width = rail.offsetWidth,
+        height = rail.offsetHeight;
+      const start = work.offsetTop;
+      const servicesTop = services.getBoundingClientRect().top + scrollY;
+      const studioRect = studio.getBoundingClientRect();
+      const studioTop = studioRect.top + scrollY;
+      const contactTop = contact.getBoundingClientRect().top + scrollY;
+      const progress = clamp(scrollY / start);
       // Filter coarse wheel steps and keep native scrolling and restored positions.
       const target = mode.matches ? 1 : progress;
-      if (!initialized || mode.matches || end < -rail.offsetHeight * 0.12) scrollPosition.reset(target);
+      if (!initialized || mode.matches || scrollY > start + height * 0.12) scrollPosition.reset(target);
       initialized = true;
       const v = clamp(scrollPosition.advance(target, trackingScroll ? dt : Math.min(dt, 1 / 60)));
       trackingScroll = scrollPosition.value !== target;
       if (trackingScroll) request();
       const k = 1 - Math.exp(-dt * 8);
-      hero.inert = !mode.matches && v > 0.23;
-      work.inert = v < 0.89 || end <= -rail.offsetHeight;
-      const width = rail.offsetWidth,
-        height = rail.offsetHeight;
-      const aspect = width / height;
       const front = blueHour(v);
-      snap(
-        now,
-        front,
-        aspect,
-        work.offsetTop,
-        services.getBoundingClientRect().top + scrollY,
-        studio.getBoundingClientRect().top + scrollY,
-      );
+      // Apply the scroll step first. All surfaces then paint the same scroll position.
+      snap(now, width / height, start, servicesTop, studioTop, contactTop);
+      const y = scrollY;
+      const end = start - y;
+      renderStudio(studioTop - y, contactTop - y, studioRect.height);
+      hero.inert = !mode.matches && v > 0.23;
+      work.inert = v < 0.89 || end <= -height;
+      if (end < start && end >= -height) prepareWork();
       const exit = mode.matches ? 1 : clamp(-end / height);
       services.style.setProperty('--reveal', String(exit));
       rail.style.setProperty('--dusk', String(mode.matches ? 0 : ease(exit / 0.82)));
       renderIntro(now, mode.matches ? 0 : v, mode.matches ? end > 0 : front < 0.84, front);
-      rail.style.visibility = end < -height || front < 0.035 ? 'hidden' : 'visible';
+      rail.style.visibility = end < -height * 1.3 || front < 0.035 ? 'hidden' : 'visible';
       rail.style.transform = mode.matches
         ? 'none'
-        : 'translateY(' + Math.round(end > 0 ? -end : Math.min(height, -end) * 0.84) + 'px)';
+        : 'translateY(' + (end > 0 ? -end : Math.max(-height, end) * 0.16) + 'px)';
       rail.style.setProperty('--controls', v >= 0.89 && end > -height ? 'visible' : 'hidden');
       rail.style.setProperty('--control-opacity', String(ease((v - 0.89) / 0.11)));
       if (end < -height || front < 0.035) return;
-      rail.style.setProperty('--intro', String(lift((v - 0.65) / 0.29)));
+      rail.style.setProperty(
+        '--intro',
+        mode.matches ? '1' : String(lift((v - 0.65) / 0.29) * (1 - ease(exit / 0.38))),
+      );
       rail.style.setProperty('--arrive', String(lift((v - 0.73) / 0.27)));
       rail.style.setProperty('--crest', 119 - 174 * front + '%');
       const { pitch, card, angle, axis } = dimensions(width, height);
+      rail.style.setProperty('--card-bottom', height * axis + card * 1.132 * 0.644 + 'px');
       phase += (desired - phase) * (mode.matches ? 1 : 1 - Math.exp(-dt * (drag ? 46 : 8.4)));
       if (Math.abs(desired - phase) < 0.0006) phase = desired;
       const nearest = Math.round(phase);
@@ -115,23 +143,41 @@ export default function Opening() {
         setIndex(selected);
       }
       hot += (hover - hot) * k;
-      for (let j = -2; j <= 2; j++) {
-        const order = nearest + j,
-          d = order - phase,
-          u = d * angle;
-        const tile = tiles[wrap(order)];
-        const cx = width * 0.5 + (Math.sin(u) * pitch) / angle,
-          cy = height * axis + ((1 - Math.cos(u)) * pitch) / angle;
-        const size = card * (1 + 0.132 * (1 - ease(Math.abs(d) / 0.93)));
-        Object.assign(tile.style, {
-          width: size + 'px',
-          height: size * 1.288 + 'px',
-          transform:
-            'translate3d(' + (cx - size / 2) + 'px,' + (cy - 0.644 * size) + 'px,0) rotate(' + u + 'rad)',
-        });
-        tile.dataset.order = String(order);
+      if (Math.abs(hover - hot) < 0.002) hot = hover;
+      // The carousel plane can move without repositioning each tile during scroll.
+      if (phase !== lastPhase || width !== lastWidth || height !== lastHeight) {
+        lastPhase = phase;
+        lastWidth = width;
+        lastHeight = height;
+        for (let j = -Math.floor((tiles.length - 1) / 2); j <= Math.floor(tiles.length / 2); j++) {
+          const order = nearest + j,
+            d = order - phase,
+            u = d * angle;
+          const tile = tiles[wrap(order)];
+          tile.hidden = Math.abs(j) > 3;
+          if (tile.hidden) continue;
+          const cx = width * 0.5 + (Math.sin(u) * pitch) / angle,
+            cy = height * axis + ((1 - Math.cos(u)) * pitch) / angle;
+          const size = card * (1 + 0.132 * (1 - ease(Math.abs(d) / 0.93)));
+          Object.assign(tile.style, {
+            width: size + 'px',
+            height: size * 1.288 + 'px',
+            transform:
+              'translate3d(' +
+              (cx - size / 2) +
+              'px,' +
+              (cy - 0.644 * size) +
+              'px,0) rotate(' +
+              u +
+              'rad)',
+          });
+          tile.dataset.order = String(order);
+        }
       }
-      lens({
+      const center = tiles[wrap(nearest)];
+      const zoom = String(over === nearest ? hot : 0);
+      if (center.dataset.lift !== zoom) center.dataset.lift = zoom;
+      lens?.({
         front,
         phase,
         pitch,
@@ -258,6 +304,7 @@ export default function Opening() {
     mode.addEventListener('change', request, { signal });
     request();
     return () => {
+      observer.disconnect();
       events.abort();
       cancelAnimationFrame(frame);
     };
@@ -265,12 +312,13 @@ export default function Opening() {
 
   return (
     <div ref={root} className="zOpening">
-      <link rel="preload" as="image" href="/zill/field.png" fetchPriority="high" />
-      <link rel="preload" as="fetch" href="/zill/seam.glsl" crossOrigin="anonymous" />
       <div id="home">
         <section className="zHero" aria-label="Zill Studios">
           <canvas aria-hidden="true" />
           <span className="zMark" aria-hidden="true" />
+          <div className="zBoot" aria-hidden="true">
+            <i />
+          </div>
           <h1>
             {['Independent design', '& development studio'].map((phrase, line) => (
               <Fragment key={phrase}>
@@ -280,7 +328,9 @@ export default function Opening() {
                     <span key={word}>
                       {i > 0 && ' '}
                       <span className="zMask">
-                        <span className="zWord">{word}</span>
+                        <span className="zWord" style={{ '--word': line * 2 + i } as CSSProperties}>
+                          {word}
+                        </span>
                       </span>
                     </span>
                   ))}
@@ -301,27 +351,57 @@ export default function Opening() {
           <canvas aria-hidden="true" />
           <div className="zRailTop">
             <h2>Selected work</h2>
-            <a href="/work">All projects (0{projects.length}) ↗</a>
+            {viewer && (
+              <div role="group" className="zViewerSwitch" aria-label="Project viewer previews">
+                {viewers.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={viewer === name}
+                    onClick={() => {
+                      const url = new URL(location.href);
+                      url.searchParams.set('viewer', name);
+                      history.replaceState(null, '', url);
+                      setViewer(name);
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="zTiles">
             {selection.map((item, i) => (
               <a
                 data-slot={i}
+                data-project-card={item.slug}
                 key={item.slug}
-                href={'/work/' + item.slug}
+                href={link(item.slug)}
                 draggable={false}
                 aria-label={(index === i ? 'View ' : 'Select ') + item.name}
                 aria-current={i === index}
-                style={{ backgroundImage: 'url(' + item.image + ')' }}
+                tabIndex={i === index ? 0 : -1}
+                style={{ '--thumb': 'url(' + item.image + ')' } as CSSProperties}
               />
             ))}
           </div>
+          <a className="zView" href={path}>
+            View project <span aria-hidden="true">↗</span>
+          </a>
           <div className="zCaption">
             <div aria-live="polite" aria-atomic="true">
               <div className="zCounter">
-                <small>0{index + 1} / 05</small>
+                <small>
+                  0{index + 1} / {String(selection.length).padStart(2, '0')}
+                </small>
                 <i>
-                  <span style={{ transform: 'translateX(' + index * 100 + '%)' }} />
+                  <span
+                    style={{
+                      width: 100 / selection.length + '%',
+                      transform: 'translateX(' + index * 100 + '%)',
+                    }}
+                  />
                 </i>
                 {chosen.category}
               </div>
@@ -330,7 +410,6 @@ export default function Opening() {
               </a>
             </div>
             <div className="zControls">
-              <a href={path}>View project ↗</a>
               <button data-step="-1" aria-label="Previous project">
                 ←
               </button>

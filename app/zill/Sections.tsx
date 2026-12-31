@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motionPreference } from '../motionPreference';
-import { clamp, ease, mountReed } from './optics';
+import { mountReed } from './optics';
 
 const strokes = [
   <path key="identity" d="M5 36V14L23 4v22L5 36zm18-10 18-10v22L23 48zM34 9 16 19v22" />,
@@ -21,22 +21,24 @@ const strokes = [
 
 type Service = { slug: string; title: string; description: string; items: string[]; action: string };
 
-export function Exposure({ services, initial }: { services: Service[]; initial?: number }) {
-  const [hover, select] = useState(Math.max(initial ?? 0, 0));
-  const [expanded, expand] = useState<number | null>(
-    initial !== undefined && initial >= 0 ? initial : null,
-  );
-  const Heading = initial === undefined ? 'h2' : 'h1';
+export function Exposure({ services }: { services: Service[] }) {
+  const [hover, select] = useState(0);
+  const [expanded, expand] = useState<number | null>(null);
   useEffect(() => {
-    if (initial === undefined || initial < 0) return;
-    const tile = document.getElementById('scope-' + initial)?.parentElement;
-    if (tile && tile.getBoundingClientRect().bottom > innerHeight - 85)
-      tile.scrollIntoView({ block: 'center', behavior: 'instant' });
-  }, [initial]);
+    function syncService() {
+      const index = services.findIndex(({ slug }) => location.hash === '#services/' + slug);
+      if (index < 0 && location.hash !== '#services') return;
+      select(Math.max(index, 0));
+      expand(index < 0 ? null : index);
+    }
+    syncService();
+    window.addEventListener('hashchange', syncService);
+    return () => window.removeEventListener('hashchange', syncService);
+  }, [services]);
   function choose(i: number | null) {
     expand(i);
-    if (initial !== undefined)
-      history.replaceState(null, '', i === null ? '/services' : '/services/' + services[i].slug);
+    if (location.hash.startsWith('#services'))
+      history.replaceState(null, '', i === null ? '#services' : '#services/' + services[i].slug);
   }
   const selected = expanded ?? hover;
   const current = services[selected];
@@ -98,18 +100,30 @@ export function Exposure({ services, initial }: { services: Service[]; initial?:
         </button>
         <div className="zScope" id={'scope-' + i} inert={!open}>
           <p>{service.description}</p>
-          <a className="zProject" href={'/enquire?need=' + encodeURIComponent(service.title)}>
-            Let’s talk <span>↗</span>
-          </a>
+          <div className="zScopeLinks">
+            <a href={'/services/' + service.slug}>
+              Explore service <span>→</span>
+            </a>
+            <a className="zProject" href={'/enquire?need=' + encodeURIComponent(service.title)}>
+              Let’s talk <span>↗</span>
+            </a>
+          </div>
         </div>
       </article>
     );
   }
   return (
     <section id="services" className="zBlock">
+      {services.map(({ slug }) => (
+        <span key={slug} id={'services/' + slug} className="zServiceAnchor" aria-hidden="true" />
+      ))}
       <div className="zMist" aria-hidden="true" />
       <div className="zTop">
-        <Heading>Services</Heading>
+        <h2>
+          <a href="/services" aria-label="Explore all services">
+            Services
+          </a>
+        </h2>
         <a className="zProject" href="/enquire?from=services">
           Plan a project ↗
         </a>
@@ -132,71 +146,24 @@ export function Exposure({ services, initial }: { services: Service[]; initial?:
 }
 
 const steps = [
-  ['Discover', 'We find out who you want to reach and what sets you apart.', '/process/discover.webp'],
-  ['Design', 'We test the identity on packaging, in motion and on screen.', '/process/design.webp'],
-  ['Develop', 'We build the site and refine how the brand moves.', '/art/korr-selection.webp'],
-  ['Launch', 'We test across devices, go live and stay on for support.', '/process/launch.webp'],
+  ['Discover', 'We find out who you want to reach and what sets you apart.', 'left top'],
+  ['Design', 'We test the identity on packaging, in motion and on screen.', 'right top'],
+  ['Develop', 'We build the site and refine how the brand moves.', 'left bottom'],
+  ['Launch', 'We test across devices, go live and stay on for support.', 'right bottom'],
 ];
 
 export function Studio() {
   const [index, setIndex] = useState(0);
-  const [name, copy, art] = steps[index];
+  const [name, copy, frame] = steps[index];
   const [previous, setPrevious] = useState(0);
   const section = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = section.current!;
-    const mode = motionPreference();
-    const tone = new URLSearchParams(location.search).get('studio');
+    const tone =
+      process.env.NEXT_PUBLIC_ZILL_STUDIES === 'true' &&
+      new URLSearchParams(location.search).get('studio');
     if (tone === 'glacier' || tone === 'ink') el.dataset.tone = tone;
-    const services = document.getElementById('services')!;
     const contact = document.getElementById('contact')!;
-    const page = el.querySelector<HTMLElement>('.zStudioPage')!;
-    const invitation = contact.querySelector<HTMLElement>('.zContactPage')!;
-    const topLinks = invitation.querySelector<HTMLElement>('.zTop')!;
-    const inviteButton = invitation.querySelector<HTMLElement>('.zButton')!;
-
-    // Section boxes are anchors. Only their inner surfaces move, so their
-    // measured positions never include a transform from the previous frame.
-    let previousEntry = -1;
-    function layout() {
-      const h = innerHeight;
-      const { top, height } = el.getBoundingClientRect();
-      const next = contact.getBoundingClientRect().top;
-      const enter = mode.matches ? 1 : clamp(1 - top / h);
-      const leave = mode.matches ? 0 : clamp(1 - next / h);
-      if (previousEntry !== enter) {
-        previousEntry = enter;
-        const stage = (name: string, a: number, b: number) =>
-          el.style.setProperty('--' + name, ease((enter - a) / (b - a)).toFixed(4));
-        // Reveal from the bottom upwards, following the trailing edge of Services.
-        stage('last', 0.04, 0.55);
-        stage('process', 0, 0.36);
-        stage('split', 0.19, 0.64);
-        stage('copy', 0.2, 0.61);
-        stage('title', 0.6, 0.92);
-        services.style.setProperty('--peel', String(Math.sin(Math.PI * enter)));
-        page.style.setProperty('--shade', String(0.16 * (1 - ease(enter))));
-      }
-
-      // Hold the lower page behind Services. After its final row is visible,
-      // Studio recedes as one sheet, then clears the centred invitation.
-      const tuck = clamp(top / h) * h * 0.86;
-      const round = ease(leave / 0.43);
-      const shrink = 1 - 0.205 * round - 0.14 * ease((leave - 0.26) / 0.72);
-      const lift = h * (leave - ease((leave - 0.29) / 0.7));
-      page.style.transform = mode.matches
-        ? 'none'
-        : 'translateY(' + (lift - tuck) + 'px) scale(' + shrink + ')';
-      const crop = leave > 0 ? Math.max(0, height - h) : 0;
-      page.style.clipPath = leave > 0 ? 'inset(' + crop + 'px 0 0 round ' + round * 44 + 'px)' : 'none';
-      const uncovered = mode.matches ? 1 : leave;
-      invitation.style.setProperty('--uncover', String(uncovered));
-      topLinks.style.pointerEvents = uncovered < 0.8 ? 'none' : '';
-      inviteButton.style.pointerEvents = uncovered < 0.55 ? 'none' : '';
-      invitation.style.transform = mode.matches
-        ? 'none'
-        : 'translateY(' + -Math.min(h, Math.max(0, next)) + 'px)';
-    }
     function revealFocus(e: FocusEvent) {
       if (!(e.target instanceof HTMLElement) || !e.target.matches(':focus-visible')) return;
       const anchor = e.currentTarget as HTMLElement;
@@ -209,20 +176,21 @@ export function Studio() {
     }
     el.addEventListener('focusin', revealFocus);
     contact.addEventListener('focusin', revealFocus);
-    const observer = new ResizeObserver(layout);
-    observer.observe(services);
-    observer.observe(el);
-    layout();
-    window.addEventListener('scroll', layout, { passive: true });
-    window.addEventListener('resize', layout);
-    mode.addEventListener('change', layout);
+    // Use the stationary section as the loading boundary, not its moving contents.
+    const preload = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          el.dataset.near = 'true';
+          preload.disconnect();
+        }
+      },
+      { rootMargin: innerHeight + 'px 0px' },
+    );
+    preload.observe(el);
     return () => {
-      observer.disconnect();
+      preload.disconnect();
       el.removeEventListener('focusin', revealFocus);
       contact.removeEventListener('focusin', revealFocus);
-      window.removeEventListener('scroll', layout);
-      window.removeEventListener('resize', layout);
-      mode.removeEventListener('change', layout);
     };
   }, []);
   return (
@@ -234,14 +202,7 @@ export function Studio() {
           </h2>
         </div>
         <div className="zBoard">
-          <div className="zPeople">
-            <small>Co-founders</small>
-            <h3>
-              Kifayatullah
-              <br />
-              &amp; Snehal
-            </h3>
-          </div>
+          <div className="zPeople" aria-hidden="true" />
           <div className="zNote">
             <p>
               From the first sketch to the live site, you work with the people who design and build it.
@@ -259,8 +220,8 @@ export function Studio() {
               setIndex((index + 1) % steps.length);
             }}
           >
-            <span className="zFrame" style={{ backgroundImage: 'url(' + steps[previous][2] + ')' }} />
-            <span className="zFrame" key={art} style={{ backgroundImage: 'url(' + art + ')' }} />
+            <span className="zFrame" style={{ '--frame': steps[previous][2] } as CSSProperties} />
+            <span className="zFrame" key={frame} style={{ '--frame': frame } as CSSProperties} />
             <small>Our process &nbsp; 0{index + 1} / 04</small>
             <span className="zPhaseCopy" key={name} aria-live="polite">
               <strong>{name}</strong>
@@ -299,10 +260,22 @@ export function Contact() {
     const update = () => setQuiet(mode.matches);
     update();
     mode.addEventListener('change', update);
-    const dispose = mountReed(canvas.current!, mode);
+    const surface = canvas.current!;
+    let dispose: (() => void) | undefined;
+    const preload = new IntersectionObserver(
+      (entries) => {
+        if (!dispose && entries.some((entry) => entry.isIntersecting)) {
+          dispose = mountReed(surface, mode);
+          preload.disconnect();
+        }
+      },
+      { rootMargin: Math.ceil(innerHeight * 1.2) + 'px 0px' },
+    );
+    preload.observe(surface.closest('#contact')!);
     return () => {
       mode.removeEventListener('change', update);
-      dispose();
+      preload.disconnect();
+      dispose?.();
     };
   }, []);
   return (
@@ -326,7 +299,7 @@ export function Contact() {
         </div>
         <footer>
           <span>© Zill Studios</span>
-          <a href="/work">All projects ↗</a>
+          <a href="#work">Selected work ↑</a>
           <a href="#home">Back to top ↑</a>
         </footer>
       </div>

@@ -29,12 +29,10 @@ export default function ProjectMenu() {
       event.preventDefault();
       const service = new URL(link.href).searchParams.get('need');
       const panel = dialog.current!;
-      const select = panel.querySelector<HTMLSelectElement>('select')!;
       const filled = Array.from(panel.querySelectorAll<HTMLInputElement>('input,textarea')).some(
         (field) => field.value.length,
       );
       if (service || !filled) {
-        select.value = service || '';
         setNeed(service || '');
       }
       setSource(link);
@@ -52,7 +50,7 @@ export default function ProjectMenu() {
     const underline = parseFloat(style.borderBottomWidth) > 0;
     const color = underline ? style.borderBottomColor : style.backgroundColor;
     const quiet = motionPreference().matches;
-    el.querySelector<HTMLButtonElement>('.zSummary .line')?.click();
+    el.querySelector<HTMLButtonElement>('.zSummary:not([inert]) .line')?.click();
     el.dataset.phase = 'opening';
     el.showModal();
     panel.scrollTop = 0;
@@ -173,7 +171,7 @@ export default function ProjectMenu() {
             ×
           </button>
         </div>
-        <Draft compact need={need} fromServices={!!need} />
+        <Draft compact need={need} onNeed={setNeed} fromServices={!!need} />
       </section>
     </dialog>
   );

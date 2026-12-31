@@ -3,36 +3,73 @@
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { movePlane, motionEnabled } from '../sceneMotion';
-import { serviceNames } from '../Services';
+import { serviceNames } from '../zill/services';
 import Reveal from '../Reveal';
+import ServicePicker from './ServicePicker';
 
 type Brief = { name: string; email: string; need: string; brief: string };
+const enabled = process.env.NEXT_PUBLIC_CONTACT_ENABLED === 'true';
 
 export default function Draft({
   need,
   fromServices,
   compact = false,
+  onNeed,
 }: {
   need: string;
   fromServices: boolean;
   compact?: boolean;
+  onNeed?: (value: string) => void;
 }) {
   const [draft, setDraft] = useState<Brief | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [status, setStatus] = useState('');
+  const [delivery, setDelivery] = useState<'ready' | 'pending' | 'accepted' | 'failed'>('ready');
+  const company = useRef<HTMLInputElement>(null);
+
+  async function send() {
+    if (!draft || delivery === 'pending' || delivery === 'accepted') return;
+    setDelivery('pending');
+    setStatus('Sending…');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...draft, company: company.current?.value }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok || !(await response.json()).ok) throw Error();
+      setDelivery('accepted');
+      setStatus('Thanks. Your enquiry has been submitted.');
+    } catch {
+      setDelivery('failed');
+      setStatus('We couldn’t confirm delivery. Retry or copy your draft.');
+    }
+  }
   const plane = useRef<HTMLDivElement>(null);
   const origin = useRef<DOMRect | null>(null);
   const summary = useRef<HTMLHeadingElement>(null);
   const submit = useRef<HTMLButtonElement>(null);
 
   function change(next: Brief | null) {
+    setDelivery('ready');
     if (plane.current) origin.current = plane.current.getBoundingClientRect();
-    setDraft(next);
+    if (next || !compact) setDraft(next);
+    setReviewing(!!next);
     setStatus('');
   }
 
   useLayoutEffect(() => {
     if (compact) {
-      if (draft) summary.current?.focus({ preventScroll: true });
+      if (draft) {
+        const sheet = submit.current?.closest('.zSheet');
+        if (sheet) sheet.scrollTop = reviewing ? 0 : sheet.scrollHeight;
+        if (reviewing) {
+          const letter = summary.current?.nextElementSibling;
+          if (letter) letter.scrollTop = 0;
+        }
+        (reviewing ? summary : submit).current?.focus({ preventScroll: true });
+      }
       return;
     }
     if (!origin.current) return;
@@ -41,7 +78,7 @@ export default function Draft({
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (motionEnabled()) movePlane(plane.current!, from, 920);
     (draft ? summary : submit).current?.focus({ preventScroll: true });
-  }, [draft, compact]);
+  }, [draft, compact, reviewing]);
 
   async function copy() {
     if (!draft) return;
@@ -56,7 +93,7 @@ export default function Draft({
   }
 
   return (
-    <div className={compact ? 'zEditor' : 'desk'} data-review={!!draft}>
+    <div className={compact ? 'zEditor' : 'desk'} data-review={reviewing}>
       {!compact && (
         <>
           <Link className="line desk-back" href={fromServices ? '/#services' : '/#contact'}>
@@ -67,8 +104,7 @@ export default function Draft({
       )}
       <form
         className={compact ? 'zCompose' : 'compose'}
-        hidden={compact && !!draft}
-        inert={!!draft}
+        inert={reviewing}
         method="post"
         onSubmit={(event) => {
           event.preventDefault();
@@ -90,7 +126,8 @@ export default function Draft({
             <Reveal>Plan a project.</Reveal>
           </h1>
         )}
-        {!compact && (
+        {enabled && <input hidden ref={company} name="company" autoComplete="off" />}
+        {!compact && !enabled && (
           <p className="draft-notice">Draft only. Nothing is sent. You can review and copy your brief.</p>
         )}
         <div className={compact ? 'zIdentity' : 'identity'}>
@@ -103,19 +140,23 @@ export default function Draft({
             <input autoComplete="email" type="email" name="email" maxLength={254} required />
           </label>
         </div>
-        <label>
-          What do you need?
-          <select name="need" required defaultValue={need}>
-            <option value="" disabled>
-              Choose a service
-            </option>
-            {need && !serviceNames.includes(need) && need !== 'Not sure yet' && <option>{need}</option>}
-            {serviceNames.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-            <option>Not sure yet</option>
-          </select>
-        </label>
+        {compact && onNeed ? (
+          <ServicePicker value={need} onChange={onNeed} />
+        ) : (
+          <label>
+            What do you need?
+            <select name="need" required defaultValue={need}>
+              <option value="" disabled>
+                Choose a service
+              </option>
+              {need && !serviceNames.includes(need) && need !== 'Not sure yet' && <option>{need}</option>}
+              {serviceNames.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+              <option>Not sure yet</option>
+            </select>
+          </label>
+        )}
         <label>
           Tell us about your project
           <textarea
@@ -127,7 +168,11 @@ export default function Draft({
           />
         </label>
         <div className="draft-actions">
-          {compact && <span>Local draft only. Review and copy your brief.</span>}
+          {compact && (
+            <span>
+              {enabled ? 'Review before sending.' : 'Local draft only. Review and copy your brief.'}
+            </span>
+          )}
           <button className="pill" ref={submit} type="submit">
             Review draft{' '}
             <span className="arrow" aria-hidden="true">
@@ -136,30 +181,52 @@ export default function Draft({
           </button>
         </div>
       </form>
-      {draft && (
+      {(draft || compact) && (
         <section
           className={compact ? 'zSummary' : 'summary'}
+          inert={!reviewing}
           aria-labelledby={compact ? 'brief-title' : 'draft-title'}
         >
           <h2 id={compact ? 'brief-title' : 'draft-title'} ref={summary} tabIndex={-1}>
             {compact ? 'Your draft.' : <Reveal>Your draft.</Reveal>}
           </h2>
           <div className="letter">
-            <h3>{draft.need}</h3>
+            <h3>{draft?.need}</h3>
             <p>
-              {draft.name} · {draft.email}
+              {draft?.name} · {draft?.email}
             </p>
-            <p>{draft.brief}</p>
+            <p>{draft?.brief}</p>
           </div>
           <div className="draft-actions">
-            <button className="pill" type="button" onClick={copy}>
-              Copy enquiry
-            </button>
-            <button type="button" className="line" onClick={() => change(null)}>
+            {enabled && delivery !== 'accepted' ? (
+              <button type="button" className="pill" onClick={send} disabled={delivery === 'pending'}>
+                {delivery === 'pending' ? 'Sending…' : delivery === 'failed' ? 'Retry' : 'Send enquiry'}
+              </button>
+            ) : (
+              <button className="pill" type="button" onClick={copy}>
+                Copy enquiry
+              </button>
+            )}
+            {delivery === 'failed' && (
+              <button type="button" className="line" onClick={copy}>
+                Copy
+              </button>
+            )}
+            <button
+              type="button"
+              className="line"
+              disabled={delivery === 'pending'}
+              onClick={() => change(null)}
+            >
               Edit draft
             </button>
           </div>
-          <p role="status">{status || 'Draft only. Nothing is sent.'}</p>
+          <p role="status">
+            {status ||
+              (enabled
+                ? 'Send your details to Zill Studios via Resend for a reply.'
+                : 'Draft only. Nothing is sent.')}
+          </p>
         </section>
       )}
     </div>

@@ -1,32 +1,108 @@
-# Zill Studios — launch and improvement checklist
+# Zill Studios launch and growth roadmap
 
-## P0 · Before public launch
+**First milestone** — Serve the approved portfolio at https://zill.website over HTTPS, then submit its sitemap to Google and Bing. Measure success by relevant project enquiries and the searches that lead to them.
 
-- [ ] **Enable real enquiries.** The form currently reviews and copies a local draft. Confirm the inbox, sender domain, retention policy and privacy copy. Test delivery, failure recovery and replies using the plan below.
-- [ ] **Verify demo destinations.** Set `FORMA_URL` and `CASA_SOLE_URL` in the deployment environment if the live demos are ready. Otherwise approve the embedded films as the destination. Confirm the existing Crumb & Co. link and the KORR release link.
-- [ ] **Approve project content.** Confirm credits, image permissions and client approval for the dashboard examples. Check screenshots for customer data. Keep concept labels visible. Replace review placeholders with approved Studio and process imagery.
-- [ ] **Prepare publication.** Verify the production domain, HTTPS, headers, canonical URLs, social previews, page titles, sitemap and error pages. Search indexing is disabled in `app/layout.tsx`. Enable it only after release approval.
-- [ ] **Check project return links.** The Back to work links for several cases target old per-project homepage fragments. The Zill carousel uses `#work`. Restore the correct project selection and test refresh, Back and direct entry for all eight cases.
+## Release checks
+
+- [x] Add a dark, responsive 404 with links home and to Selected work. Check unknown page, service and project routes.
+
+- [x] Move unused Sunlight components, scene code and unused public exports to the local archive. Remove the unused Three.js dependency.
+- [x] Start fresh visits in full motion. Show a delayed Zill mark when the glass renderer needs extra time and let the page open with a static fallback if necessary.
+- [x] Keep full-resolution dashboard and invoice sources outside Git and the public site. Store only encrypted, watermarked preview copies on the server. Public menu art and social cards contain smaller marked crops.
+- [ ] Check permission for every visible detail. Visitors can capture rendered previews. Keep any confidential material offline.
+- [ ] Store the existing ZILL_PREVIEW_KEY in the hosting secret settings for each trusted deployment. Verify the three finance pages on the host before directing traffic there.
+
+- [x] Run production-build QA in Chrome on desktop, tablet and emulated phones, including narrow portraits and landscape. Both browser suites, TypeScript, lint, the production build and whitespace checks passed. Check physical devices separately.
+- [x] Make Forma 75 the first Selected work item on a fresh visit. Restore a specific project when a link includes `?pick=`.
+- [x] Centre the project gallery images and use the original artwork for gallery details. Keep the full screenshot visible for finance projects. Tighten the controls in landscape and refresh the short-phone Services and Studio layouts.
+- [x] Confirm both KORR comparison layers appear on desktop and phone, check keyboard slider control and use the original editor capture in the identity section.
+- [x] Replace Casa Sole imagery with 2400 × 1350 captures. Refresh Spin Cycle embroidery and booking and Forma 75 product and assembly pages from the live sites. Keep the native renders for Forma close-ups.
+
+- [x] Update KORR with a dedicated black and yellow cover, lossless editor captures and closer step views. Keep the full capture accessible for each step.
+- [x] Show Crumb & Co. detail photos and web screens at their own aspect ratio, using the supplied images directly. Replace the portrait with the higher-resolution original.
+- [x] Remove the Casa Sole player, archive the WebM and MP4 outside the public site, and link the chapter to the four residence stills.
+- [x] Use the same full screenshot throughout the CloseXPay, invoicing and FinMatrix opening motion. Share the thumbnail crop coordinates with the renderer.
+- [ ] Confirm finance case copy, credits and permission for the complete demo screens before publishing on the website. Confirm the 30+ merchant figure and the distinction between client deadlines and completion dates.
+- [ ] Check a real iPhone and Android phone for gallery swipes, the Work pill, scroll snapping and the contact form with the keyboard open. A hosted preview can be used for this pass before production.
+- [x] Check the prospective file list. The local environment, private references, working captures and archive are ignored. Only `.env.example` is listed among environment files.
+- [x] Verified an isolated production build from tracked and non-ignored files using the frozen lockfile and no local secrets. Verified that production redirects alternate viewer studies to canonical cases. Ran the local browser suites with the preview key configured.
+
+### Future releases
+
+Review staged routes, media, sealed previews and tests for private content. Publish to `main` on `MrKifayath/zill`. Once Vercel is connected, changes to `main` can trigger a production deployment.
+
+## Launch status
+
+| Item | Status | Next action |
+| --- | --- | --- |
+| GoDaddy domain | Purchased. Live routing still needs verification. | Connect both hostnames to the production host, then verify TLS and redirects. |
+| Google submission and Search Console | Domain property verified through GoDaddy by the owner. Initial reports processing. | Keep the TXT record. Submit the production sitemap after launch. |
+| Bing Webmaster Tools | Pending | Import the verified Google property or verify separately. Check Bing's sitemap report. |
+| XML sitemap | Built and checked locally | Verify the live file has 19 approved URLs. |
+| Open Graph and X cards | Built and checked locally on all 19 pages | Test live previews. Each finance case has its own demo cover. |
+| IndexNow | Optional, not integrated | Revisit when projects or service pages change regularly. |
+| Microsoft Clarity | Optional, not installed | Consider a limited usability study after launch. |
+| Resend | Domain setup reported complete. Server handler implemented and mock tested. | Owner sets production credentials at deployment. Verify delivery and replies. |
+
+## P0 · Deployment and discovery
+
+### Before deployment
+
+- [x] The owner verified the zill.website domain property in Google Search Console through GoDaddy. Keep the verification TXT record.
+- [ ] Connect `zill.website` and `www.zill.website` in the hosting dashboard. Use its exact website DNS targets. Preserve Resend and verification records. Redirect HTTP and www permanently to the HTTPS apex, preserving paths and queries.
+- [ ] Owner sets `RESEND_API_KEY` and `CONTACT_TO` in production at build and runtime. Check the sender domain in Resend, privacy copy, retention and host-level rate limits. Local builds can remain in draft mode.
+- [ ] Set `ZILL_INDEXING=true` only for the approved production build and redeploy. Keep previews unindexed. The default local build emits `noindex, nofollow`.
+
+### Verify live before submitting
+
+- [ ] Confirm a valid certificate and HTTP 200 for the homepage, eight case studies, the service directory, nine service pages, `/robots.txt` and `/sitemap.xml`. Check a missing page returns 404.
+- [ ] Inspect the rendered HTML for unique titles and descriptions, clean canonical URLs, indexable public pages, organisation data on the homepage and working project links. Keep enquiry drafts and 32 viewer study routes out of search. Check that `?pick` variants point to the clean homepage.
+- [ ] Check that robots.txt advertises the production sitemap. Confirm it contains only approved canonical pages with successful responses. Leave fragments and preview routes out.
+- [ ] Test shared links in LinkedIn and messaging apps. Verify images load and crop cleanly. Check the three demo covers in shared previews.
+- [ ] Send an approved test enquiry from desktop and phone. Confirm inbox receipt, Reply-To, error recovery and duplicate protection. Confirm the review step never sends automatically.
+
+### Launch day
+
+- [ ] In Search Console, submit `https://zill.website/sitemap.xml`. Use URL Inspection on the homepage and one representative case, then request indexing if appropriate. This is the Google submission step. [Google guidance](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)
+- [ ] In [Bing Webmaster Tools](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b), import the verified Search Console property or verify directly. Confirm the sitemap is present and submit it if missing.
+- [ ] Record the deployment date, sitemap status and first indexing checks. Recheck coverage and exclusions after one week. Submission does not guarantee indexing or rankings.
+
+## P1 · First month of qualified traffic
+
+1. **Week 1 — Establish a baseline.** Track Google and Bing queries, impressions, clicks and landing pages weekly. Separately count genuine enquiries and qualified leads. Avoid sending form text or email addresses to analytics.
+2. **Week 2 — Review service queries.** Check which of the nine service pages attract relevant impressions. Compare website design, interactive websites and online stores. Keep their positioning distinct and link to relevant examples.
+3. **Week 3 — Publish proof of expertise.** Use Crumb & Co. to explain budget-conscious branding and packaging. Share a short design breakdown with a direct case-study link. Add software and dashboard work after permission and redaction checks. Seek credited links from real collaborators.
+4. **Week 4 — Review demand.** Identify relevant queries with impressions and low clicks. Refine the corresponding titles and copy, then compare the next 28 days. Choose the next service page based on demand and lead quality.
+
+## P2 · Optional tools
+
+- **[IndexNow](https://www.indexnow.org/documentation.html)** alerts participating engines to added, edited or deleted URLs. Check for host support first. If worthwhile, verify a hosted key and notify only changed canonical URLs after successful production releases. Keep the sitemap and Search Console.
+- **[Microsoft Clarity](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking)** can help investigate missed gallery controls, scroll friction and form abandonment. Start with a specific question. Review consent and privacy requirements, exclude the enquiry page and mask both the home contact sheet and rendered draft. Test masking with dummy data. Review the content security policy before enabling any script or collection endpoint. Compare mobile performance before and after. No tracker is enabled by this roadmap.
 
 ## P1 · Next design and interaction pass
 
-- [ ] **All Projects** is the next design exploration. Compare desktop and mobile concepts for `/work` using all eight real projects. Keep the approved Contact Sheet in the dock. Check navigation into a case and back to the original scroll position.
-- [ ] **Service pages.** Review the overview and all six deep links with the details expanded. Decide whether to give each service its own deliverables, example work and timeline beyond the shared grid. Check long headings, the last row and the on-screen keyboard on small phones.
+- [x] **Service pages.** Six homepage tiles link to full service pages. The directory also covers dashboard design, interactive websites and e-commerce. Each service has its own process, project links, FAQs, enquiry selection, metadata and Service schema.
 - [ ] **Motion and accessibility.** Check physical iOS Safari, Android Chrome and a precision trackpad. Verify inertia, direction changes, a tall Services grid, browser toolbar resizing, direct links, reduced motion and the Studio shrink. Test keyboard focus across the layered pages, screen reader labels, contrast on glass, 200% zoom and the form's close and return behaviour.
 - [ ] **Visual consistency.** Align the older project pages and standalone enquiry page with the current typography, spacing and navigation. Explore dark mode after the light design is approved.
 
 ## P1 · Performance
 
-A local Chrome run at 1280 × 800 requested 31 distinct production files totalling 5,500,938 bytes within about four seconds of opening the homepage, before scrolling. This counts file sizes on disk. CDN compression, network overhead, cache and real device timing are outside this measurement.
+A local 1280 × 800 Chrome sample after cleanup transferred 375,416 bytes on a fresh homepage visit. No project cards or menu thumbnails were requested before interaction. Check the deployed site on mobile data before treating this as a field result.
 
-- [ ] **Start with Spin Cycle.** `public/art/spin-cycle/jacket.webp` accounts for 2,666,534 bytes, about 48% of that sample. Generate a smaller cover for the 500 × 644 gallery texture and dock thumbnail. Preserve the full-resolution case image and compare sharpness at high pixel density.
-- [ ] **Defer below-the-fold work.** The homepage creates three WebGL surfaces. Profile shader compilation, image decoding and GPU memory. Load gallery and contact assets shortly before they enter view. Include the Studio and Discover images in the comparison.
-- [ ] **Measure on devices.** Record initial load, largest contentful paint, input latency, layout shifts and dropped frames on a throttled phone and desktop. Recheck the same scroll path after each change. Check WebGL context loss and the static fallback.
-- [ ] **Audit film loading.** Casa Sole is about 24 MB and Forma is about 3.7 MB on disk. Verify that case pages load posters first and only transfer the necessary video when requested.
+The first loading pass reduced the local production sample from 31 files and 5,500,938 bytes to 18 files and 802,047 bytes (85.4% smaller). The comparison uses distinct files requested by Chrome at 1280 × 800, about four seconds after opening the homepage without interacting. The counts use sizes on disk. CDN compression, network overhead, cache and real device timing are outside this measurement.
+
+The eight-project production preview transferred 379,535 bytes in 19 requests on the homepage with cache disabled, including the document. This is transferred size, measured separately from the earlier disk-size comparison. In local Chrome, largest contentful paint took 0.98 s at 1280 × 800. At 390 × 844 with 4× CPU slowdown, 1.6 Mbit/s download and 80 ms latency, three samples took 3.40, 1.90 and 2.30 s. Cumulative layout shift stayed below 0.001. Repeat on real phones and the production host before drawing conclusions about field performance.
+
+- [x] Use 500 × 644 gallery textures and dedicated menu thumbnails. The Spin Cycle gallery image now uses 59,816 bytes. Its 2,666,534-byte source remains available to the case study.
+- [x] Encode the refraction field losslessly and verify decoded pixels. The texture is now 58,350 bytes, down from 487,585.
+- [x] Load the gallery on intent or approach. Defer Studio images and contact WebGL until their sections approach the viewport. Warm the dock on hover, focus or opening.
+- [x] **Fallbacks.** The launch suite checks WebGL context loss and restoration in the gallery and verifies the homepage without WebGL.
+- [ ] **Measure on devices.** Record loading, input latency, layout shifts and dropped frames on physical phones and desktop after deployment. Recheck the same scroll path after each change.
+- [x] **Film loading.** The Casa Sole files (8.3 MB WebM and 23.9 MB MP4) are archived locally. This reduces deployed storage by 32.2 MB. They were previously requested only on play. Forma 75 retains a 2.0 MB WebM and a 3.7 MB fallback, with a poster and on-demand playback.
+- [x] **Opening and gallery.** Preload Onest, the hero texture and the shader. Defer the loading mark and skip redundant WebGL draws. Removed the legacy scene controller and stage stylesheet from the root layout.
 
 ## P2 · Maintenance
 
-- [ ] Move obsolete Sunlight studies, styles and tests out of the production import path after checking dependencies. Keep reusable case-study components. Retire query-string design experiments once the review is complete.
 - [ ] Add CI for lint, TypeScript, production build and Chrome smoke tests. Include visual comparisons for narrow screens, no WebGL and reduced motion. Verify the site from a clean checkout with only the documented environment values.
 
 ## Implemented
@@ -35,9 +111,6 @@ A local Chrome run at 1280 × 800 requested 31 distinct production files totalli
 - [x] Services and Studio land at the halfway crossing. Reverse scrolling returns to the last visible Services screen on tall grids. Added regression coverage for fast wheel input and immediate reversal.
 - [x] Sunlight-compatible case URL settings and an example environment file. Real environment files remain untracked.
 
-## Enquiry delivery plan
-
-1. Keep the existing form, review and edit steps on the studio site. Add a separate Send enquiry action only when delivery is ready. A hosted form is a fallback if the site moves to static-only hosting.
-2. Validate the fields in a Next.js server handler, limit request size and submission rate, filter spam and prevent duplicate sends on retry. Avoid logging the message or email address.
-3. Use a transactional email service behind that handler. Verify a studio-owned sender domain, keep the API key on the server and send to a fixed studio inbox. Use the validated visitor address for replies. Review privacy wording and the form-action policy.
-4. Keep drafts intact on failure, offer retry and show success after provider acceptance. Test real inbox receipt, replies, duplicate clicks, timeouts and bounced mail before launch.
+- [x] Verified the five public project destinations and selected card restoration. All eight projects have gallery entries, cases and individual previews. Private systems have no default external link.
+- [x] Added server-side Resend delivery with review, validation, retry protection and draft fallback.
+- [x] Generated local SEO metadata, social tags, organisation data, robots.txt and the 19-URL sitemap.

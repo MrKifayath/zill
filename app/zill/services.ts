@@ -94,3 +94,5 @@ export const services = [
     action: 'Discuss ongoing support',
   },
 ];
+
+export const serviceNames = services.map(service => service.title);

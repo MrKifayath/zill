@@ -1,0 +1,69 @@
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+.dialog {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  width: 96vw;
+  max-width: 1800px;
+  height: 92dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: #f3f8ff;
+  background: #08192c;
+  font:
+    520 14px Onest,
+    sans-serif;
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog::backdrop {
+  background: #020c1dd9;
+  backdrop-filter: blur(8px);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 18px;
+}
+.row span {
+  margin-right: auto;
+  color: #afc7df;
+}
+.row button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.panel {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+.dialog .panel img {
+  display: block;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.panel[data-zoom='true'] {
+  grid-template: max-content / max-content;
+  align-content: safe center;
+  justify-content: safe center;
+}
+.dialog .panel[data-zoom='true'] img {
+  width: 1800px;
+  height: auto;
+}

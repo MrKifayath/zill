@@ -19,3 +19,9 @@ next-env.d.ts
 /crumb-and-co/
 /spin-cycle/
 /spin-cycle-studio/
+
+# Only sealed finance demo previews belong in Git.
+/private/*
+!/private/previews/
+/private/previews/*
+!/private/previews/*.bin

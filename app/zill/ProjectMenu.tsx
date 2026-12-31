@@ -152,7 +152,7 @@ export default function ProjectMenu() {
 
   return (
     <dialog
-      className="zBrief"
+      data-clarity-mask="true" className="zBrief"
       ref={dialog}
       aria-label="Plan a project"
       onCancel={(event) => {

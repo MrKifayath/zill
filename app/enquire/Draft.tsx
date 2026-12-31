@@ -103,7 +103,7 @@ export default function Draft({
   }
 
   return (
-    <div className={compact ? 'zEditor' : 'desk'} data-review={reviewing}>
+    <div data-clarity-mask="true" className={compact ? 'zEditor' : 'desk'} data-review={reviewing}>
       {!compact && (
         <>
           <Link

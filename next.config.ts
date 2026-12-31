@@ -14,8 +14,8 @@ const policy = [
   "form-action 'none'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "connect-src 'self' https://*.clarity.ms",
+  "script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms",
   "style-src 'self' 'unsafe-inline'",
 ].join('; ');
 

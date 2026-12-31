@@ -32,10 +32,20 @@ export default function Privacy() {
             requested page and time of access. This helps deliver pages, diagnose errors and block abuse.
             Our contact form also uses your IP address to limit repeated submissions.
           </p>
+          <p>Our hosting provider may use security cookies to check suspicious traffic.</p>
+          <h2 id="analytics">Optional analytics</h2>
           <p>
-            We don’t run advertising trackers or session recordings on this site. Our hosting provider may
-            use security cookies to check suspicious traffic.
+            If you allow analytics, Microsoft Clarity uses cookies and collects device and browsing
+            information, including clicks, scrolls and page interactions. We use heatmaps and session
+            replays to identify usability problems. We mask enquiry forms and drafts and deny advertising
+            storage. See the{' '}
+            <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>.
           </p>
+          <p>
+            We save your choice in this browser. You can change it below at any time. Declining leaves the
+            site fully usable.
+          </p>
+          <div id="analytics-controls" />
           <h2>When you get in touch</h2>
           <p>
             Reviewing a draft keeps the message in your browser. When you choose to send it, we receive

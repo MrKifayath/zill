@@ -1,4 +1,5 @@
 import '@fontsource-variable/dm-sans';
+import Analytics from './Analytics';
 import localFont from 'next/font/local';
 import './globals.css';
 import './enquire/form.css';
@@ -24,6 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <ProjectTravel />
+        {process.env.VERCEL_ENV === 'production' && <Analytics />}
       </body>
     </html>
   );

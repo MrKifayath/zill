@@ -1,0 +1,149 @@
+.prompt,
+.settings {
+  font:
+    480 14px/1.4 var(--inter),
+    sans-serif;
+  letter-spacing: -0.025em;
+  color: #071d37;
+}
+.prompt {
+  --curve: cubic-bezier(0.65, 0, 0.16, 1);
+  position: fixed;
+  z-index: 34;
+  right: var(--edge);
+  top: max(20px, 3.5svh, env(safe-area-inset-top));
+  width: 139px;
+  overflow: clip;
+  max-width: 92vw;
+  border-radius: 24px;
+  background: #071d37;
+  color: #f4f9ff;
+  box-shadow: 0 5px 28px #08294414;
+  transition:
+    width 0.55s var(--curve) 0.28s,
+    background-color 0.3s;
+  animation: arrive 0.78s cubic-bezier(0.48, 0, 0.12, 1) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+    clip-path: inset(0 0 0 calc(100% - 36px) round 22px);
+  }
+  32% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 22px);
+  }
+}
+.prompt[data-open='true'] {
+  width: 344px;
+  background: #0b101a;
+  transition-delay: 0s;
+}
+.trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px 0 14px;
+  font-size: 12px;
+  letter-spacing: -0.03em;
+  min-height: 36px;
+  font-weight: 550;
+  white-space: nowrap;
+  border-radius: 24px;
+}
+.trigger svg {
+  transition: transform 0.64s var(--curve);
+}
+.prompt[data-open='true'] svg {
+  transform: rotate(135deg);
+}
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.48s var(--curve);
+}
+.prompt[data-open='true'] .fold {
+  grid-template-rows: 1fr;
+  transition-delay: 0.26s;
+}
+.content {
+  min-height: 0;
+  overflow: hidden;
+  width: min(344px, 92vw);
+  max-height: calc(100svh - 92px);
+  padding-inline: 18px;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.12s,
+    transform 0.25s;
+}
+.prompt[data-open='true'] .content {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.32s 0.49s,
+    transform 0.52s cubic-bezier(0.18, 0.82, 0.19, 1) 0.46s;
+  overflow: auto;
+}
+.content p {
+  padding-top: 14px;
+  border-top: 1px solid #ffffff29;
+  color: #e0e8f2;
+}
+.content a {
+  display: inline-block;
+  margin-top: 10px;
+  color: #b8d8fb;
+  font-size: 13px;
+}
+.settings {
+  margin-top: 18px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+.content .actions {
+  margin-bottom: 17px;
+}
+.actions button {
+  border-radius: 28px;
+  border: 1px solid #071d3759;
+  min-height: 42px;
+  flex: 1;
+  text-align: center;
+}
+.content .actions button {
+  background: #1c2736;
+  border-color: #ffffff20;
+}
+.content .actions button:hover {
+  background: #e3efff;
+  color: #071d37;
+}
+.settings button[aria-pressed='true'],
+.settings button:hover {
+  background: #071d37;
+  color: white;
+}
+.settings span {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .prompt {
+    font-size: 13px;
+    right: 4vw;
+  }
+}
+:global(html[data-reduced-motion]) .prompt,
+:global(html[data-reduced-motion]) .prompt * {
+  animation: none;
+  transition: none !important;
+}

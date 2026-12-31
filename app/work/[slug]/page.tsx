@@ -121,9 +121,9 @@ export default async function Project({ params }: { params: Promise<{ slug: stri
             Back to gallery ↑
           </a>
         )}
-        <Link className="line" href="/enquire">
+        <a className="line" href="/enquire">
           Plan a similar project →
-        </Link>
+        </a>
         <Link className="line" href={'/work/' + next.slug}>
           Next project · {next.name} →
         </Link>

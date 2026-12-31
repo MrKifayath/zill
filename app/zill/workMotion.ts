@@ -36,6 +36,8 @@ export function workSnap(mode: Playback, signal: AbortSignal, request: () => voi
     | { x: number; y: number; origin: number; top: number; time: number; speed: number; edge?: Crossing }
     | undefined;
   let lastWheel = -Infinity;
+  let lastMagnitude = 0;
+  let tailMinimum = Infinity;
   let lastFrame = 0;
   let target: number | undefined;
   let settling = false;
@@ -192,25 +194,38 @@ export function workSnap(mode: Playback, signal: AbortSignal, request: () => voi
 
       const now = performance.now();
       const dir = Math.sign(e.deltaY);
-      // Latch a destination per wheel burst, including momentum after landing.
-      // A reversal always starts a new gesture, without a fixed scroll lock.
-      const fresh = now - lastWheel > 175;
+      // Trackpads can deliver an uninterrupted stream of tiny momentum events.
+      // A renewed push after that tail starts the next section without mouse movement.
+      const magnitude = Math.abs(e.deltaY);
+      const gap = now - lastWheel;
+      // Compare against the quietest part of the tail, so a slow acceleration
+      // (1, 2, 3, 4, 5...) also releases the previous section.
+      const renewed =
+        e.deltaMode === 0 && tailMinimum <= 12 && magnitude >= Math.max(5, tailMinimum * 1.8);
+      const fresh = gap > 175 || (gap > 80 && magnitude >= 4 && magnitude >= lastMagnitude) || renewed;
+      tailMinimum = fresh || magnitude < lastMagnitude ? magnitude : Math.min(tailMinimum, magnitude);
       lastWheel = now;
+      lastMagnitude = magnitude;
       jumping = false;
       e.preventDefault();
       if (target !== undefined && (target - scrollY) * dir < 0) interrupt();
-      if (settling && target !== undefined && Math.abs(target - scrollY) > 2) return;
+      let origin = scrollY;
+      if (settling && target !== undefined) {
+        // Never restart the settle on the final fractional pixels.
+        if (!fresh || Math.abs(target - scrollY) > 12) return;
+        origin = target;
+        interrupt();
+      }
       if (!wheelEdge || fresh || (wheelEdge.to - wheelEdge.from) * dir < 0)
-        wheelEdge = adjacent(scrollY, dir);
+        wheelEdge = adjacent(origin, dir);
       if (!wheelEdge) {
         // Tall contact pages still have content below the final anchor.
         if (dir > 0) window.scrollBy({ top: e.deltaY, behavior: 'instant' });
         return;
       }
       if ((wheelEdge.to - scrollY) * dir <= 1) return;
-      if (settling) interrupt();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-      const intent = (target ?? scrollY) + e.deltaY * unit;
+      const intent = (target ?? origin) + e.deltaY * unit;
       if ((intent - wheelEdge.threshold) * dir >= 0) {
         settle(wheelEdge.to, now);
       } else {

@@ -105,7 +105,7 @@ export function Exposure({ services }: { services: Service[] }) {
               Explore service <span>→</span>
             </a>
             <a className="zProject" href={'/enquire?need=' + encodeURIComponent(service.title)}>
-              Let’s talk <span>↗</span>
+              Let’s create <span>↗</span>
             </a>
           </div>
         </div>
@@ -176,19 +176,7 @@ export function Studio() {
     }
     el.addEventListener('focusin', revealFocus);
     contact.addEventListener('focusin', revealFocus);
-    // Use the stationary section as the loading boundary, not its moving contents.
-    const preload = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          el.dataset.near = 'true';
-          preload.disconnect();
-        }
-      },
-      { rootMargin: innerHeight + 'px 0px' },
-    );
-    preload.observe(el);
     return () => {
-      preload.disconnect();
       el.removeEventListener('focusin', revealFocus);
       contact.removeEventListener('focusin', revealFocus);
     };
@@ -208,7 +196,7 @@ export function Studio() {
               From the first sketch to the live site, you work with the people who design and build it.
             </p>
             <a className="zProject" href="/enquire">
-              Let’s talk ↗
+              Let’s create ↗
             </a>
           </div>
           <button
@@ -254,12 +242,8 @@ export function Studio() {
 
 export function Contact() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [quiet, setQuiet] = useState(false);
   useEffect(() => {
     const mode = motionPreference();
-    const update = () => setQuiet(mode.matches);
-    update();
-    mode.addEventListener('change', update);
     const surface = canvas.current!;
     let dispose: (() => void) | undefined;
     const preload = new IntersectionObserver(
@@ -273,7 +257,6 @@ export function Contact() {
     );
     preload.observe(surface.closest('#contact')!);
     return () => {
-      mode.removeEventListener('change', update);
       preload.disconnect();
       dispose?.();
     };
@@ -284,12 +267,9 @@ export function Contact() {
         <canvas ref={canvas} aria-hidden="true" />
         <div className="zTop">
           <a href="#home" className="zMark" aria-label="Zill home" />
-          <button onClick={() => motionPreference().toggle()}>
-            {quiet ? 'Enable motion' : 'Reduce motion'}
-          </button>
         </div>
         <div className="zInvite">
-          <h2>Let’s talk.</h2>
+          <h2>Let’s create.</h2>
           <p>
             Tell us what you’re planning. We’ll put together a free quote with scope, timing and cost.
           </p>

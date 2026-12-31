@@ -129,7 +129,7 @@ export default function Draft({
         }}
       >
         {compact ? (
-          <h2>Let’s talk.</h2>
+          <h2>Let’s create.</h2>
         ) : (
           <h1>
             <Reveal>Plan a project.</Reveal>

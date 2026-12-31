@@ -20,7 +20,7 @@ Open [the homepage](http://127.0.0.1:3138/). The dock links to individual projec
 
 Set `ZILL_PREVIEW_KEY` from the original ignored local environment in the hosting project's server environment. Keep it out of Git, client variables and untrusted fork builds. The eight encrypted files in private/previews require this key. If it is missing or invalid, the preview route returns 503. Rotating this key requires regenerating the preview files. Keep a backup in the studio’s password manager.
 
-Use trusted preview environments for QA. Vercel production builds and builds with ZILL_INDEXING=true redirect the alternate viewer studies to their canonical case pages. Fresh visits start with full motion. Visitors can select Reduce motion during their visit.
+Use trusted preview environments for QA. Vercel production builds and builds with ZILL_INDEXING=true redirect the alternate viewer studies to their canonical case pages. Fresh visits start with full motion. The reduced-motion URL override is still available.
 
 Use https://zill.website as the primary domain and redirect www to it. Verify zill.website for sending in Resend. Set RESEND_API_KEY to a domain-restricted sending key and CONTACT_TO to a monitored inbox in the production environment at build and runtime. Rebuild after configuring them. The contact form sends from contact@zill.website with the visitor as Reply-To. Without both settings the form stays in draft mode. The rate limit is per server instance. Configure a shared rate limit at the host before public launch.
 

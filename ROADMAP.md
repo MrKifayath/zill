@@ -22,7 +22,9 @@
 - [x] Show Crumb & Co. detail photos and web screens at their own aspect ratio, using the supplied images directly. Replace the portrait with the higher-resolution original.
 - [x] Remove the Casa Sole player, archive the WebM and MP4 outside the public site, and link the chapter to the four residence stills.
 - [x] Use the same full screenshot throughout the CloseXPay, invoicing and FinMatrix opening motion. Share the thumbnail crop coordinates with the renderer.
-- [ ] Confirm finance case copy, credits and permission for the complete demo screens before publishing on the website. Confirm the 30+ merchant figure and the distinction between client deadlines and completion dates.
+- [x] Owner confirmed approval of the demo screens, project names and invoicing claim of more than 30 merchants.
+- [x] Owner added the Vercel firewall rule for contact submissions.
+- [ ] Check remaining credits and distinguish client deadlines from completion dates.
 - [ ] Check a real iPhone and Android phone for gallery swipes, the Work pill, scroll snapping and the contact form with the keyboard open. A hosted preview can be used for this pass before production.
 - [x] Check the prospective file list. The local environment, private references, working captures and archive are ignored. Only `.env.example` is listed among environment files.
 - [x] Verified an isolated production build from tracked and non-ignored files using the frozen lockfile and no local secrets. Verified that production redirects alternate viewer studies to canonical cases. Ran the local browser suites with the preview key configured.
@@ -87,7 +89,9 @@ Review staged routes, media, sealed previews and tests for private content. Publ
 
 ## P1 · Performance
 
-A local 1280 × 800 Chrome sample after cleanup transferred 375,416 bytes on a fresh homepage visit. No project cards or menu thumbnails were requested before interaction. Check the deployed site on mobile data before treating this as a field result.
+Local production Lighthouse scored 87 on mobile and 98 on desktop with inline previews. Mobile total blocking time was 50 ms and largest contentful paint was 3.7 s. Three earlier runs without previews scored 89 on mobile and 98–99 on desktop, but cold links could open with missing images. Keep testing on the deployed domain and physical devices.
+
+An earlier local 1280 × 800 Chrome sample before gallery preloading transferred 375,416 bytes on a fresh homepage visit. No project cards or menu thumbnails were requested before interaction. Check the deployed site on mobile data before treating this as a field result.
 
 The first loading pass reduced the local production sample from 31 files and 5,500,938 bytes to 18 files and 802,047 bytes (85.4% smaller). The comparison uses distinct files requested by Chrome at 1280 × 800, about four seconds after opening the homepage without interacting. The counts use sizes on disk. CDN compression, network overhead, cache and real device timing are outside this measurement.
 
@@ -95,11 +99,13 @@ The eight-project production preview transferred 379,535 bytes in 19 requests on
 
 - [x] Use 500 × 644 gallery textures and dedicated menu thumbnails. The Spin Cycle gallery image now uses 59,816 bytes. Its 2,666,534-byte source remains available to the case study.
 - [x] Encode the refraction field losslessly and verify decoded pixels. The texture is now 58,350 bytes, down from 487,585.
-- [x] Load the gallery on intent or approach. Defer Studio images and contact WebGL until their sections approach the viewport. Warm the dock on hover, focus or opening.
+- [x] Decode the first three phone covers or five desktop covers during the intro. Start Studio photos during the opening or immediately on navigation. Initialize the gallery on intent or scroll and the contact shader on approach.
+- [x] Keep matching image previews on direct Work and Studio links while the larger files load. Test with scripts and full images blocked.
+- [x] Test slow and fast trackpad swipes with the pointer stationary through Services and Studio in both directions.
 - [x] **Fallbacks.** The launch suite checks WebGL context loss and restoration in the gallery and verifies the homepage without WebGL.
 - [ ] **Measure on devices.** Record loading, input latency, layout shifts and dropped frames on physical phones and desktop after deployment. Recheck the same scroll path after each change.
 - [x] **Film loading.** The Casa Sole files (8.3 MB WebM and 23.9 MB MP4) are archived locally. This reduces deployed storage by 32.2 MB. They were previously requested only on play. Forma 75 retains a 2.0 MB WebM and a 3.7 MB fallback, with a poster and on-demand playback.
-- [x] **Opening and gallery.** Preload Onest, the hero texture and the shader. Defer the loading mark and skip redundant WebGL draws. Removed the legacy scene controller and stage stylesheet from the root layout.
+- [x] **Opening and gallery.** Preload Inter, the hero texture, the shader and the first visible cards. Defer the loading mark and skip redundant WebGL draws. Removed the legacy scene controller and stage stylesheet from the root layout.
 
 ## P2 · Maintenance
 

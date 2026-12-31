@@ -273,6 +273,31 @@ try {
     faded: false,
   });
   console.log('FinMatrix opens the screenshot directly without fading the artwork.');
+  // Direct links should paint real preview art before scripts or full images arrive.
+  const cold = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await cold.route(/\.(?:js|webp)(?:\?|$)/, (route) => route.abort());
+  for (const section of ['work', 'studio']) {
+    await cold.goto(base + '/#' + section);
+    await cold.locator('#' + section).scrollIntoViewIfNeeded();
+    const layers = await cold.evaluate((section) => {
+      const work = section === 'work';
+      const targets = work ? '.zTiles a[aria-current=true]' : '.zPeople, .zFrame';
+      return [...document.querySelectorAll(targets)].map((el) => {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el, work ? null : '::before');
+        return (
+          rect.bottom > 0 &&
+          rect.top < innerHeight &&
+          rect.width > 0 &&
+          style.backgroundImage.includes('data:image/webp') &&
+          (!work || Number(getComputedStyle(el.parentElement).opacity) > 0.5)
+        );
+      });
+    }, section);
+    assert(layers.length >= (section === 'work' ? 1 : 2) && layers.every(Boolean), section);
+  }
+  await cold.close();
+  console.log('Work and Studio previews passed with scripts and full images blocked.');
   // Hold back the shader to test the loading state independently of network speed.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.setItem('studio-motion', 'reduce'));
@@ -299,6 +324,10 @@ try {
   await page.unrouteAll({ behavior: 'wait' });
   console.log('Delayed startup, full motion default and loading mark passed.');
   await page.addInitScript(() => {
+    // Simulate a browser without WebGL on either the main thread or workers.
+    Object.defineProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen', {
+      value: undefined,
+    });
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
       return type.startsWith('webgl') ? null : original.call(this, type, ...args);

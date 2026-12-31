@@ -35,7 +35,7 @@ html:has(.zill)::-webkit-scrollbar {
 .zBrief {
   color: var(--zink);
   font:
-    460 clamp(14px, 1.16vw, 22px) / 1.36 'Inter Variable',
+    460 clamp(14px, 1.16vw, 22px) / 1.36 var(--inter),
     sans-serif;
   letter-spacing: -0.03em;
 }
@@ -73,7 +73,7 @@ html:has(.zill)::-webkit-scrollbar {
   margin: auto;
   z-index: 35;
   font:
-    550 14px 'Inter Variable',
+    550 14px var(--inter),
     sans-serif;
   letter-spacing: -0.034em;
   background: #f6fbfff5;
@@ -458,7 +458,7 @@ html:has(.zill)::-webkit-scrollbar {
   display: block;
   margin-left: auto;
   color: var(--hint);
-  font: 450 12px 'Inter Variable';
+  font: 450 12px var(--inter);
   letter-spacing: -0.025em;
 }
 .zDock[data-concept='index'] .zGo {
@@ -658,6 +658,7 @@ html:has(.zill)::-webkit-scrollbar {
     --mark-rise: 4svh;
   }
 }
+.zHero canvas[data-pending] + .zMark,
 .zHero canvas[data-ready] + .zMark {
   display: none;
 }
@@ -666,7 +667,7 @@ html:has(.zill)::-webkit-scrollbar {
   inset: auto var(--edge) max(16%, 103px);
   text-align: center;
   font:
-    470 clamp(16px, 1.5vw, 28px) / 1.18 'Inter Variable',
+    470 clamp(16px, 1.5vw, 28px) / 1.18 var(--inter),
     sans-serif;
   letter-spacing: -0.04em;
   text-wrap: balance;
@@ -1430,7 +1431,9 @@ html:not([data-reduced-motion]) .zRail {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('/zill/media/atelier.webp') 50% 43% / cover;
+  background-position: 50% 43%;
+  background-size: cover;
+  background-image: url('/zill/media/atelier.webp'), var(--still);
   filter: saturate(0.84);
   transform: translateY(calc((var(--split, 1) - 1) * 9%)) scale(calc(1.23 - 0.22 * var(--split, 1)));
   transition:
@@ -1518,7 +1521,10 @@ html:not([data-reduced-motion]) .zRail {
   translate: -50% -50%;
   width: max(101cqw, 151.5cqh);
   aspect-ratio: 3 / 2;
-  background: url('/zill/media/process.webp') var(--frame) / 200% 200% no-repeat;
+  background-position: var(--frame);
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  background-image: url('/zill/media/process.webp'), var(--still);
 }
 .zFrame + .zFrame {
   animation: zPrint 0.73s cubic-bezier(0.72, 0, 0.18, 1);
@@ -1627,7 +1633,7 @@ html:not([data-reduced-motion]) .zRail {
   text-align: center;
 }
 .zInvite h2 {
-  font: 605 min(16vw, 24svh) / 1.07 Onest;
+  font: 605 min(15vw, 24svh) / 1.07 Onest;
   letter-spacing: -0.071em;
 }
 .zInvite p {
@@ -1635,7 +1641,7 @@ html:not([data-reduced-motion]) .zRail {
   max-width: 41ch;
   text-wrap: balance;
   font:
-    430 clamp(16px, 1.4vw, 29px) / 1.42 'Inter Variable',
+    430 clamp(16px, 1.4vw, 29px) / 1.42 var(--inter),
     sans-serif;
 }
 .zInvite .zButton {
@@ -1732,8 +1738,8 @@ body:has(.enquiry) .desk {
     padding: 0;
   }
   .zBar > .zTalk {
-    gap: 5px;
-    padding-inline: 3.6%;
+    gap: 4px;
+    padding-inline: 2.5%;
   }
   .zHero h1 {
     max-width: 23ch;
@@ -1882,7 +1888,7 @@ body:has(.enquiry) .desk {
     font-size: 10px;
   }
   .zInvite h2 {
-    font-size: min(21vw, 17svh);
+    font-size: min(17vw, 17svh);
   }
   .zInvite p {
     max-width: 29ch;
@@ -2005,7 +2011,7 @@ dialog.zBrief {
   color: #f3f8ff;
   overflow: hidden;
   font:
-    450 15px/1.36 'Inter Variable',
+    450 15px/1.36 var(--inter),
     sans-serif;
   letter-spacing: -0.025em;
   --base: max(16px, env(safe-area-inset-bottom));
@@ -2144,7 +2150,7 @@ dialog.zBrief::backdrop {
   border-radius: 0;
   outline: none;
   color: #f6f7f9;
-  font: 460 16px/1.35 'Inter Variable';
+  font: 460 16px/1.35 var(--inter);
   width: 100%;
   min-width: 0;
   background: transparent;
@@ -2275,7 +2281,7 @@ dialog.zBrief::backdrop {
   white-space: nowrap;
   background: #eef5ff;
   color: #0b101a;
-  font: 555 15px 'Inter Variable';
+  font: 555 15px var(--inter);
   padding: 13px 20px;
   border-radius: 32px;
   min-height: 46px;
@@ -2369,16 +2375,40 @@ dialog.zBrief::backdrop {
   transition: none !important;
 }
 
-/* Avoid speculative thumbnail downloads before the gallery or menu warms. */
+/* Paint the same crops while the full art and WebGL textures arrive. */
+.zTiles a { background-image: var(--still); }
 .zRail[data-near] .zTiles a,
-#workLinks[data-warm='true'] :is(.zThumb,.zProof span) {background-image:var(--thumb)}
+#work:target .zTiles a[aria-current='true'] { background-image: var(--thumb), var(--still); }
+#workLinks[data-warm='true'] :is(.zThumb, .zProof span) {background-image:var(--thumb)}
+
+/* Before hydration, a direct link should already have a spread. The live
+   carousel takes over as soon as the first positions have been measured. */
+.zRail:not([data-near]) .zTiles a {
+  --size: min(21.9vw, 34.2svh);
+  --pitch: calc(24.9vw + 0.1225 * var(--size));
+  --angle: calc(var(--slot) * .11rad);
+  width: var(--size);
+  left: calc(50% + var(--slot) * var(--pitch));
+  top: calc(39.5% + var(--slot) * var(--slot) * var(--pitch) * .055);
+  transform: translate(-50%, -50%) rotate(var(--angle));
+}
+@media (max-aspect-ratio: 91/100) {
+  .zRail:not([data-near]) .zTiles a {
+    --size: min(41.2vw, 29.5svh);
+    --pitch: 49.3vw;
+    --angle: calc(var(--slot) * .148rad);
+    top: calc(36.9% + var(--slot) * var(--slot) * var(--pitch) * .074);
+  }
+}
+.zRail:not([data-near]) .zTiles a[aria-current='true'] {width: calc(1.132 * var(--size))}
+#work:target .zRail:not([data-near]) {--arrive:1}
 @media (scripting: none) {
   .zRail .zTiles a,#workLinks :is(.zThumb,.zProof span) {background-image:var(--thumb)}
 }
 @media (scripting: enabled) {
-  #studio:not([data-near]) .zPeople::before,
-  #studio:not([data-near]) .zFrame::before {
-    background-image: none !important;
+  #studio:not(:target):not([data-near]) .zPeople::before,
+  #studio:not(:target):not([data-near]) .zFrame::before {
+    background-image: var(--still);
   }
 }
 

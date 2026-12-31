@@ -1,4 +1,5 @@
-import { clamp, ease, surface, type Playback } from './optics';
+import { introSurface } from './introSurface';
+import { clamp, ease, type Playback } from './optics';
 
 // Each gesture retains its velocity when the target changes. This is the
 // closed-form, critically damped response, in seconds, with zero overshoot.
@@ -55,8 +56,13 @@ export function blueHour(scroll: number) {
   return rise(scroll / 0.898);
 }
 
-export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSignal, request: () => void) {
-  const canvas = hero.querySelector('canvas')!;
+export function mountIntro(
+  hero: HTMLElement,
+  mode: Playback,
+  signal: AbortSignal,
+  request: () => void,
+  warmCovers: () => void,
+) {
   const hold = hero.querySelector<HTMLButtonElement>('.zHold')!;
   const dock = document.querySelector<HTMLElement>('.zDock')!;
   const cues: [HTMLElement, number, number][] = [
@@ -95,18 +101,18 @@ export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSigna
   const mounted = performance.now();
   const age = () => Number(opening?.currentTime ?? performance.now() - mounted);
   const deadline = window.setTimeout(skip, Math.max(0, 2700 - age()));
-  const glass = surface(
-    canvas,
-    'seam',
-    ['/zill/media/field.webp'],
+  const glass = introSurface(
+    hero,
     signal,
     () => {
       ready = true;
+      warmCovers();
       clearTimeout(deadline);
       request();
     },
     () => {
       ready = false;
+      warmCovers();
       clearTimeout(deadline);
       skip();
     },
@@ -266,7 +272,14 @@ export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSigna
     { once: true },
   );
 
-  return function render(now: number, scroll: number, visible: boolean, front: number) {
+  return function render(
+    now: number,
+    scroll: number,
+    visible: boolean,
+    front: number,
+    heroWidth: number,
+    heroHeight: number,
+  ) {
     if (document.hidden) return;
     const quiet = mode.matches;
     if (quiet || !visible || (!started && scroll > 0)) elapsed = duration;
@@ -312,16 +325,20 @@ export function mountIntro(hero: HTMLElement, mode: Playback, signal: AbortSigna
     const pivot = turn((elapsed - 755) / 1560) * unroll;
     const fan = spread((elapsed - 1125) / 1345) * unroll;
     hero.style.setProperty('--press', String(pressure));
-    glass({
-      pointer: quiet ? [hinge, 0] : [x, y],
-      registration: align((elapsed - 395) / 835),
-      pivot,
-      fan,
-      steer: ease((elapsed - 1370) / 865) * unroll,
-      exposure: reveal((elapsed + 30) / 1050),
-      front,
-      rail: hero.clientWidth / hero.clientHeight < 0.91 ? 0.369 : 0.395,
-    });
+    glass(
+      {
+        pointer: quiet ? [hinge, 0] : [x, y],
+        registration: align((elapsed - 395) / 835),
+        pivot,
+        fan,
+        steer: ease((elapsed - 1370) / 865) * unroll,
+        exposure: reveal((elapsed + 30) / 1050),
+        front,
+        rail: heroWidth / heroHeight < 0.91 ? 0.369 : 0.395,
+      },
+      heroWidth,
+      heroHeight,
+    );
     waitingForInput = quiet || (elapsed >= duration && !moving);
     if (!waitingForInput) request();
   };

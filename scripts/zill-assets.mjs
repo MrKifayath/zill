@@ -46,3 +46,5 @@ await sharp('scripts/sources/glass-2560.webp')
   .resize(800)
   .webp({ quality: 79 })
   .toFile(target + '/blue.webp');
+
+await import('./first-paint.mjs');

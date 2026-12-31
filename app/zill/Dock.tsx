@@ -368,12 +368,12 @@ export default function Dock() {
               'Studio'
             )}
           </a>
-          <a className="zTalk zProject" href="/enquire" aria-label="Let’s talk" aria-haspopup="dialog">
+          <a className="zTalk zProject" href="/enquire" aria-label="Let’s create" aria-haspopup="dialog">
             {rail || ink ? (
               <Glyph name="talk" />
             ) : (
               <>
-                Let’s talk <span>↗</span>
+                Let’s create <span>↗</span>
               </>
             )}
           </a>

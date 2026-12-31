@@ -1,3 +1,4 @@
+import './zill/first-paint.css';
 import Dock from './zill/Dock';
 import Opening from './zill/Opening';
 import { Exposure, Studio, Contact } from './zill/Sections';
@@ -22,15 +23,27 @@ const studio = {
 export default function Home() {
   return (
     <>
-      <link
-        rel="preload"
-        as="font"
-        href="/zill/onest-latin-wght-normal.woff2"
-        type="font/woff2"
-        crossOrigin="anonymous"
-      />
       <link rel="preload" as="image" href="/zill/media/field.webp" fetchPriority="high" />
       <link rel="preload" as="fetch" href="/zill/seam.glsl" crossOrigin="anonymous" />
+      {/* Start GPU setup alongside hydration, even on a cold connection. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(() => {
+        const canvas = document.createElement('canvas');
+        if (!canvas.transferControlToOffscreen || !window.Worker || !window.createImageBitmap) return;
+        try {
+          const worker = new Worker('/zill/graphics.js', {type: 'module'});
+          const offscreen = canvas.transferControlToOffscreen();
+          const cancel = () => { worker.terminate(); delete window.zillOpening; };
+          worker.onerror = cancel;
+          worker.onmessage = cancel;
+          const timeout = setTimeout(cancel, 10000);
+          window.zillOpening = {canvas, worker, timeout};
+          worker.postMessage({canvas: offscreen}, [offscreen]);
+        } catch {}
+      })();`,
+        }}
+      />
       <main className="zill">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(studio) }} />
         <Opening />

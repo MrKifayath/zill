@@ -27,11 +27,12 @@ try {
   assert(assets.has('/zill/media/field.webp'));
   assert.equal(await page.locator('canvas[data-ready]').count(), 1);
   assert.deepEqual(
-    [...assets].filter((file) =>
-      /(?:gallery|reed)\.glsl$|(?:-card|-small|studio|discover|atelier|process)\.webp$/.test(file),
-    ),
+    [...assets].filter((file) => /(?:gallery|reed)\.glsl$|(?:-small|studio|discover)\.webp$/.test(file)),
     [],
   );
+  assert(assets.has('/zill/media/atelier.webp') && assets.has('/zill/media/process.webp'));
+  assert(assets.has('/zill/media/forma-75-card.webp'));
+  assert.equal([...assets].filter((file) => file.endsWith('-card.webp')).length, 5);
   await page.locator('.zHold').focus();
   await page.keyboard.down('Space');
   await waitForHold(true);
@@ -284,8 +285,46 @@ try {
   await page.locator('.zPanes[data-choice=""]').waitFor();
   await burst(1, studioTop);
   await burst(1, contactTop);
-  console.log('Bidirectional snaps and Services menu passed.');
-  await click('#contact button');
+  // Keep one pointer position through the whole trackpad sequence. A new
+  // stroke can start before the previous momentum stream has gone quiet.
+  await jump('work');
+  await page.waitForTimeout(300);
+  await page.mouse.move(204, 362);
+  for (const [direction, to] of [
+    [1, serviceTop],
+    [1, studioTop],
+    [1, contactTop],
+    [-1, studioTop],
+    [-1, serviceTop],
+    [-1, distance],
+  ]) {
+    await page.evaluate((direction) => {
+      const el = document.elementFromPoint(204, 362);
+      const ramp =
+        direction > 0
+          ? [1, 2, 3, 4, 5, 7, 9, 12, 15, 20, 25, 31, 39, 47, 55, 58, 51, 48, 45, 41]
+          : [1, 3, 8, 19, 41, 72, 96, 103, 94, 71, 52];
+      for (const step of [...ramp, 36, 21, 14, 8, 5, 3, 2, 1]) {
+        el.dispatchEvent(
+          new WheelEvent('wheel', {
+            bubbles: true,
+            cancelable: true,
+            clientX: 204,
+            clientY: 362,
+            deltaY: direction * step,
+          }),
+        );
+      }
+    }, direction);
+    await page.waitForFunction((y) => Math.abs(scrollY - y) < 1, to);
+    await page.mouse.wheel(0, direction);
+    await page.waitForTimeout(30);
+    assert(Math.abs((await page.evaluate(() => scrollY)) - to) < 2);
+  }
+  console.log('Bidirectional snaps, stationary-pointer trackpad strokes and Services menu passed.');
+  assert.equal(await page.locator('#contact .zTop button').count(), 0);
+  assert.equal(await page.locator('.zInvite h2').innerText(), 'Let’s create.');
+  await page.goto(origin + '/?motion=reduce');
   await page.locator('html[data-reduced-motion]').waitFor();
   await jump('home');
   assert.equal(await page.locator('#home').evaluate((el) => el.offsetHeight), 800);

@@ -67,7 +67,26 @@ export default function Opening() {
     const observer = new ResizeObserver(request);
     observer.observe(services);
     observer.observe(studio);
-    const renderIntro = mountIntro(hero, mode, signal, request);
+    // Decode the current spread while the wordmark unfolds. The next section
+    // only needs three covers on a phone, including the two partial cards.
+    const warmCovers = () => {
+      const radius = innerWidth < 760 ? 1 : 2;
+      for (let i = -radius; i <= radius; i++) {
+        const img = new Image();
+        img.fetchPriority = 'low';
+        img.src = selection[wrap(initial + i)].image;
+        void img.decode().catch(() => {});
+      }
+    };
+    const renderIntro = mountIntro(hero, mode, signal, request, warmCovers);
+    // Start Studio during the opening, immediately on deep links or early scroll.
+    const warmStudio = () => {
+      studio.dataset.near = 'true';
+    };
+    if (location.hash || scrollY) warmStudio();
+    window.addEventListener('scroll', warmStudio, { once: true, passive: true, signal });
+    const photos = window.setTimeout(warmStudio, 480);
+    signal.addEventListener('abort', () => clearTimeout(photos), { once: true });
     let lens: ReturnType<typeof surface> | undefined;
     function prepareWork() {
       if (lens) return;
@@ -91,6 +110,8 @@ export default function Opening() {
       if (!initialized) setViewer(preview);
       const dt = Math.min(0.08, Math.max(0.001, (now - last) / 1000));
       last = now;
+      const heroWidth = hero.clientWidth,
+        heroHeight = hero.clientHeight;
       const width = rail.offsetWidth,
         height = rail.offsetHeight;
       const start = work.offsetTop;
@@ -113,13 +134,22 @@ export default function Opening() {
       const y = scrollY;
       const end = start - y;
       renderStudio(studioTop - y, contactTop - y, studioRect.height);
-      hero.inert = !mode.matches && v > 0.23;
-      work.inert = v < 0.89 || end <= -height;
+      const hideHero = !mode.matches && v > 0.23;
+      const hideWork = v < 0.89 || end <= -height;
+      if (hero.inert !== hideHero) hero.inert = hideHero;
+      if (work.inert !== hideWork) work.inert = hideWork;
       if (end < start && end >= -height) prepareWork();
       const exit = mode.matches ? 1 : clamp(-end / height);
       services.style.setProperty('--reveal', String(exit));
       rail.style.setProperty('--dusk', String(mode.matches ? 0 : ease(exit / 0.82)));
-      renderIntro(now, mode.matches ? 0 : v, mode.matches ? end > 0 : front < 0.84, front);
+      renderIntro(
+        now,
+        mode.matches ? 0 : v,
+        mode.matches ? end > 0 : front < 0.84,
+        front,
+        heroWidth,
+        heroHeight,
+      );
       rail.style.visibility = end < -height * 1.3 || front < 0.035 ? 'hidden' : 'visible';
       rail.style.transform = mode.matches
         ? 'none'
@@ -314,7 +344,6 @@ export default function Opening() {
     <div ref={root} className="zOpening">
       <div id="home">
         <section className="zHero" aria-label="Zill Studios">
-          <canvas aria-hidden="true" />
           <span className="zMark" aria-hidden="true" />
           <div className="zBoot" aria-hidden="true">
             <i />
@@ -382,7 +411,10 @@ export default function Opening() {
                 aria-label={(index === i ? 'View ' : 'Select ') + item.name}
                 aria-current={i === index}
                 tabIndex={i === index ? 0 : -1}
-                style={{ '--thumb': 'url(' + item.image + ')' } as CSSProperties}
+                style={{
+                  '--thumb': 'url(' + item.image + ')',
+                  '--slot': i > selection.length / 2 ? i - selection.length : i,
+                } as CSSProperties}
               />
             ))}
           </div>

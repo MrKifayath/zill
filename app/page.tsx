@@ -7,8 +7,8 @@ import { origin, pageMetadata } from './seo';
 
 export const metadata = pageMetadata(
   '/',
-  'Zill Studios — Web Design, Branding & Development',
-  'Independent design and development studio building brand identities, interactive websites, e-commerce stores and custom software. Explore selected work by Zill Studios.',
+  'Zill Studios — Web Design, Branding & Development in India',
+  'Independent design and development studio based in India. We build brand identities, interactive websites and custom software for teams worldwide.',
 );
 
 const studio = {
@@ -17,6 +17,7 @@ const studio = {
   name: 'Zill Studios',
   url: origin + '/',
   logo: origin + '/zill/mark.svg',
+  address: { '@type': 'PostalAddress', addressCountry: 'IN' },
 };
 
 export default function Home() {

@@ -1250,6 +1250,8 @@ html:not([data-reduced-motion]) .zRail {
   transform: translateY(-20px);
 }
 .zScope {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   position: absolute;
   left: var(--in);
   bottom: var(--in);
@@ -1272,14 +1274,88 @@ html:not([data-reduced-motion]) .zRail {
   text-wrap: pretty;
   max-width: 44ch;
 }
-.zScopeLinks {display:flex;align-items:center;gap:clamp(16px,2vw,36px);font-size:clamp(13px,1.06vw,19px)}
-.zScope .zScopeLinks a {gap:7px}
-.zScope a {
+.zScopeLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 30px);
+  font-size: clamp(13px, 1.06vw, 19px);
+  white-space: nowrap;
+}
+.zScope p a {
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-color: #fff8;
+  text-underline-offset: 0.16em;
+}
+.zScope p a:hover {
+  text-decoration-color: currentColor;
+}
+.zScopeLinks a {
   pointer-events: auto;
   display: flex;
-  gap: 16px;
+  gap: 7px;
+}
+.zScopeLinks .zProject {
   padding-block: 6px;
   border-bottom: 1px solid #fff8;
+}
+.zExplore {
+  --diameter: clamp(38px, 2.95vw, 52px);
+  position: relative;
+  align-items: center;
+  height: var(--diameter);
+  padding-inline: 1em var(--diameter);
+  border-radius: 99px;
+  color: var(--zink);
+  background: #d6edff;
+  font-size: 0.96em;
+  font-weight: 610;
+  transition: background-color 0.3s, scale 0.3s var(--zcurve);
+}
+.zExplore span:last-child {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  padding-right: calc((var(--diameter) - 1em) / 2);
+  font-size: 1.22em;
+  transition: translate 0.35s var(--zcurve);
+}
+.zExplore:is(:hover, :focus-visible) {
+  background: white;
+}
+.zExplore:is(:hover, :focus-visible) span:last-child {
+  translate: 3px;
+}
+.zExplore:active {
+  scale: 0.96;
+}
+@container (max-width: 250px) {
+  .zScopeLinks { gap: 10px; }
+  .zExplore { padding-left: 0.75em; }
+  .zScopeLinks .zProject span { display: none; }
+}
+.zService[data-expanded='true'] .zExplore {
+  animation: zPillOpen 0.58s var(--zcurve) 0.36s backwards;
+}
+.zService[data-expanded='true'] .zExplore span:last-child {
+  animation: zPillArrow 0.58s var(--zcurve) 0.36s backwards;
+}
+.zService[data-expanded='true'] .zExplore span:first-child {
+  animation: zPillLabel 0.38s var(--zcurve) 0.48s backwards;
+}
+@keyframes zPillOpen {
+  from { clip-path: inset(0 calc(100% - var(--diameter)) 0 0 round 99px); }
+  to { clip-path: inset(0 round 99px); }
+}
+@keyframes zPillArrow {
+  from { transform: translateX(calc(var(--diameter) - 100%)); }
+  to { transform: translateX(0); }
+}
+@keyframes zPillLabel {
+  from { opacity: 0; translate: -9px; }
+  to { opacity: 1; translate: 0; }
 }
 .zService[data-expanded='true'] .zScope {
   opacity: 1;

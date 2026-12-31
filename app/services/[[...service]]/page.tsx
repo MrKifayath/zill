@@ -22,20 +22,34 @@ async function resolveService({ params }: Props) {
 function cover(slug: string) {
   return artwork(galleries.find((g) => g.slug === slug)!.frames[0][0]);
 }
+const coverAlt: Record<string, string> = {
+  'forma-75': 'Close-up of the ridged dial on a lavender keyboard',
+  'casa-sole': 'Arched entrance to the virtual architecture gallery',
+  'crumb-and-co': 'Takeaway coffee cups with burgundy lids and the bakery’s curved motif',
+  'spin-cycle': 'The laundry’s red symbol and cream lettering embroidered on denim',
+  korr: 'KORR wordmark on a black and yellow background',
+  'closexpay-dashboard': 'Payment overview showing collections, payouts and settlements',
+  'closexpay-invoicing': 'Invoice ageing report grouping balances by due date',
+  'finmatrix-dashboard': 'Merchant balance showing available funds and pending settlements',
+};
+const projectLabel: Record<string, string> = {
+  'closexpay-dashboard': 'CloseXPay payments',
+  'finmatrix-dashboard': 'FinMatrix dashboard',
+};
 const number = (i: number) => String(i + 1).padStart(2, '0');
 export async function generateMetadata(props: Props) {
   const item = await resolveService(props);
   return item
     ? pageMetadata(
         '/services/' + item.slug,
-        item.title + ' | Zill Studios',
+        (item.searchTitle ?? item.title) + ' | Zill Studios',
         item.description,
         cover(item.work[0]),
       )
     : pageMetadata(
         '/services',
-        'Design & development services | Zill Studios',
-        'Explore brand identity, websites, e-commerce, motion, product launches, custom software and ongoing support from Zill Studios.',
+        'Branding, Web Design & Software Services | Zill Studios',
+        'Work with Zill Studios in India on a new brand, website redesign, online store or custom software. Explore our services, project examples and ongoing support.',
         cover('casa-sole'),
       );
 }
@@ -80,7 +94,7 @@ export default async function ServicesPage(props: Props) {
               <a className={s.heroArt} href={'/work/' + item.work[0]}>
                 <Image
                   src={cover(item.work[0])}
-                  alt={projects.find((p) => p.slug === item.work[0])!.summary}
+                  alt={coverAlt[item.work[0]]}
                   fill
                   sizes="(max-width:760px) 94vw, 47vw"
                   loading="eager"
@@ -125,12 +139,12 @@ export default async function ServicesPage(props: Props) {
                       <div>
                         <Image
                           src={cover(slug)}
-                          alt={p.summary}
+                          alt={coverAlt[slug]}
                           fill
                           sizes="(max-width:760px) 94vw, 42vw"
                         />
                       </div>
-                      {p.name}
+                      {projectLabel[slug] ?? p.name}
                       <span>↗</span>
                     </a>
                   );
@@ -147,7 +161,7 @@ export default async function ServicesPage(props: Props) {
                   </details>
                 ))}
                 <a className={s.cta + ' zProject'} href={link}>
-                  Plan a project &nbsp; ↗
+                  {item.action} &nbsp; ↗
                 </a>
               </div>
             </section>

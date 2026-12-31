@@ -99,10 +99,24 @@ export function Exposure({ services }: { services: Service[] }) {
           <i aria-hidden="true" />
         </button>
         <div className="zScope" id={'scope-' + i} inert={!open}>
-          <p>{service.description}</p>
+          <p>
+            {service.slug === 'websites' ? (
+              <>
+                We build <a href="/services/interactive-websites">interactive websites</a> and{' '}
+                <a href="/services/ecommerce">online&nbsp;stores</a> where people can explore a product,
+                compare options and place an order.
+              </>
+            ) : service.slug === 'software-automation' ? (
+              <>
+                We design <a href="/services/dashboard-design">merchant and admin dashboards</a> and
+                connect your order, billing and payment systems.
+              </>
+            ) : service.description}
+          </p>
           <div className="zScopeLinks">
-            <a href={'/services/' + service.slug}>
-              Explore service <span>→</span>
+            <a className="zExplore" href={'/services/' + service.slug} aria-label={'Explore service: ' + service.title}>
+              <span>Explore service</span>
+              <span aria-hidden="true">→</span>
             </a>
             <a className="zProject" href={'/enquire?need=' + encodeURIComponent(service.title)}>
               Let’s create <span>↗</span>
@@ -193,7 +207,7 @@ export function Studio() {
           <div className="zPeople" aria-hidden="true" />
           <div className="zNote">
             <p>
-              From the first sketch to the live site, you work with the people who design and build it.
+              Zill Studios is based in India. We design and build with teams around the world.
             </p>
             <a className="zProject" href="/enquire">
               Let’s create ↗

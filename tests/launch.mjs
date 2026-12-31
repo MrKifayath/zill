@@ -75,6 +75,13 @@ try {
   assert.equal(titles.size, 20);
   assert.equal(descriptions.size, 20);
   assert.equal(services.length, 9);
+  const serviceLinks = await page.evaluate((html) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return [...doc.querySelectorAll('#services a[href^="/services/"]')].map((a) =>
+      a.getAttribute('href'),
+    );
+  }, await home.text());
+  assert.deepEqual(serviceLinks.sort(), [...services].sort(), 'All services linked in homepage HTML');
   console.log('20 canonical URLs, titles, descriptions, social images and 9 Service schemas passed.');
   const finance = ['closexpay-invoicing', 'closexpay-dashboard', 'finmatrix-dashboard'].map(
     (s) => '/work/' + s,
@@ -154,6 +161,10 @@ try {
       }
     } else if (services.includes(path)) {
       const cta = page.locator('main a.zProject').first();
+      const followUp = page.locator('main a.zProject').last();
+      assert.equal(await followUp.getAttribute('href'), await cta.getAttribute('href'), path);
+      assert.equal(await followUp.innerText(), await cta.innerText(), path);
+      assert.equal(await page.locator('main img:not([alt]), main img[alt=""]').count(), 0, path);
       const need = new URL(await cta.evaluate((el) => el.href)).searchParams.get('need');
       assert(need);
       await cta.click();
@@ -162,6 +173,20 @@ try {
     }
   }
   console.log('Responsive layouts, restricted finance previews and service enquiry selections passed.');
+  for (const [width, group, slug] of [
+    [390, 'websites', 'ecommerce'],
+    [1280, 'websites', 'interactive-websites'],
+    [320, 'software-automation', 'dashboard-design'],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(base + '/#services/' + group);
+    const path = '/services/' + slug;
+    const link = page.locator(`.zService[data-expanded=true] a[href="${path}"]`);
+    await link.click();
+    await page.waitForURL(base + path);
+    assert.equal(await page.locator('main h1').count(), 1);
+  }
+  console.log('Specialist service links open from the expanded homepage cards.');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(base + '/work/korr');
   assert.equal(await page.locator('#brief [data-focus]').count(), 4);

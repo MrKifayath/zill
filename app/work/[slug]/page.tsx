@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     '/work/' + slug,
     item.name + ' — ' + item.category + ' | Zill Studios',
     item.detail,
-    frame ? artwork(frame) : '/zill/media/studio.webp',
+    frame && !frame.startsWith('finance/') ? artwork(frame) : undefined,
   );
 }
 

@@ -1665,6 +1665,15 @@ html:not([data-reduced-motion]) .zRail {
   margin-right: auto;
 }
 
+@media (max-width: 460px) {
+  .zill footer {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .zill footer span { flex-basis: 100%; }
+}
+
 /* Keep the individual case study palettes while updating the shared shell. */
 .enquiry .desk {
   padding-bottom: max(105px, 13svh);

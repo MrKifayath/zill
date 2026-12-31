@@ -23,6 +23,7 @@ export default function Draft({
   onClose?: () => void;
   onNeed?: (value: string) => void;
 }) {
+  const privacy = !compact && need === 'Privacy request';
   const [draft, setDraft] = useState<Brief | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [status, setStatus] = useState('');
@@ -105,7 +106,10 @@ export default function Draft({
     <div className={compact ? 'zEditor' : 'desk'} data-review={reviewing}>
       {!compact && (
         <>
-          <Link className="line desk-back" href={fromServices ? '/#services' : '/#contact'}>
+          <Link
+            className="line desk-back"
+            href={privacy ? '/privacy' : fromServices ? '/#services' : '/#contact'}
+          >
             ← Back
           </Link>
           <div className="plane" ref={plane} aria-hidden="true" />
@@ -132,7 +136,7 @@ export default function Draft({
           <h2>Let’s create.</h2>
         ) : (
           <h1>
-            <Reveal>Plan a project.</Reveal>
+            <Reveal>{privacy ? 'Privacy request.' : 'Plan a project.'}</Reveal>
           </h1>
         )}
         {enabled && <input hidden ref={company} name="company" autoComplete="off" />}
@@ -167,21 +171,26 @@ export default function Draft({
           </label>
         )}
         <label>
-          Tell us about your project
+          {privacy ? 'How can we help with your information?' : 'Tell us about your project'}
           <textarea
             rows={3}
             name="brief"
-            placeholder="What are you making, who is it for and when do you need it?"
+            placeholder={
+              privacy
+                ? 'Describe your request without including sensitive details.'
+                : 'What are you making, who is it for and when do you need it?'
+            }
             maxLength={5000}
             required
           />
         </label>
         <div className="draft-actions">
-          {compact && (
-            <span>
-              {enabled ? 'Review before sending.' : 'Local draft only. Review and copy your brief.'}
-            </span>
-          )}
+          <span>
+            {compact && !enabled && 'Local draft only. '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="draft-privacy">
+              Privacy policy ↗
+            </a>
+          </span>
           <button className="pill" ref={submit} type="submit">
             Review draft{' '}
             <span className="arrow" aria-hidden="true">

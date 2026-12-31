@@ -151,6 +151,11 @@
     forced-color-adjust: none;
   }
 }
+.draft-privacy {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .draft-actions {
   display: flex;
   gap: 1.5em;

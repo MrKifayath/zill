@@ -9,7 +9,6 @@ export const metadata = pageMetadata(
   '/',
   'Zill Studios — Web Design, Branding & Development',
   'Independent design and development studio building brand identities, interactive websites, e-commerce stores and custom software. Explore selected work by Zill Studios.',
-  '/zill/media/studio.webp',
 );
 
 const studio = {

@@ -279,6 +279,7 @@ export function Contact() {
         </div>
         <footer>
           <span>© Zill Studios</span>
+          <a href="/privacy">Privacy policy</a>
           <a href="#work">Selected work ↑</a>
           <a href="#home">Back to top ↑</a>
         </footer>

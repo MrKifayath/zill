@@ -30,7 +30,7 @@ try {
   assert.equal(home.headers()['x-powered-by'], undefined);
   const xml = await (await page.request.get(base + '/sitemap.xml')).text();
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]));
-  assert.equal(new Set(urls.map((u) => u.href)).size, 19);
+  assert.equal(new Set(urls.map((u) => u.href)).size, 20);
   const titles = new Set(),
     descriptions = new Set(),
     previews = new Set();
@@ -72,14 +72,23 @@ try {
       assert.equal(meta.h1, 1);
     }
   }
-  assert.equal(titles.size, 19);
-  assert.equal(descriptions.size, 19);
+  assert.equal(titles.size, 20);
+  assert.equal(descriptions.size, 20);
   assert.equal(services.length, 9);
-  console.log('19 canonical URLs, titles, descriptions, social images and 9 Service schemas passed.');
+  console.log('20 canonical URLs, titles, descriptions, social images and 9 Service schemas passed.');
   const finance = ['closexpay-invoicing', 'closexpay-dashboard', 'finmatrix-dashboard'].map(
     (s) => '/work/' + s,
   );
-  for (const path of ['/services', ...services, ...finance]) {
+  await page.goto(base + '/#contact');
+  assert.equal(await page.locator('footer a[href="/privacy"]').count(), 1);
+  assert.equal(
+    await page.locator('meta[property="og:image"]').getAttribute('content'),
+    'https://zill.website/zill/share.jpg',
+  );
+  await page.goto(base + '/privacy');
+  await page.getByRole('link', { name: 'Make a privacy request' }).click();
+  assert.equal(await page.locator('main select[name=need]').inputValue(), 'Privacy request');
+  for (const path of ['/privacy', '/services', ...services, ...finance]) {
     await page.goto(base + path, { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.fonts.ready);
     for (const width of [1280, 820, 390, 320]) {
@@ -143,7 +152,7 @@ try {
         await page.keyboard.press('Escape');
         await preview.waitFor({ state: 'detached' });
       }
-    } else if (path !== '/services') {
+    } else if (services.includes(path)) {
       const cta = page.locator('main a.zProject').first();
       const need = new URL(await cta.evaluate((el) => el.href)).searchParams.get('need');
       assert(need);

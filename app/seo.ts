@@ -6,9 +6,19 @@ export const published =
   process.env.NODE_ENV === 'production' &&
   (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production');
 
-export function pageMetadata(path: string, title: string, description: string, image: string): Metadata {
+export function pageMetadata(path: string, title: string, description: string, image?: string): Metadata {
   const url = new URL(path, origin).href;
-  const images = [new URL(image, origin).href];
+  const images = image
+    ? [new URL(image, origin).href]
+    : [
+        {
+          url: origin + '/zill/share.jpg',
+          type: 'image/jpeg',
+          width: 1200,
+          height: 630,
+          alt: 'Zill Studios — Independent design and development studio',
+        },
+      ];
   return {
     title,
     description,

@@ -26,13 +26,13 @@ jobs:
             sleep 12
           done
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6.1.0
         with:
           path: .indexnow.json
           key: zill-indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}

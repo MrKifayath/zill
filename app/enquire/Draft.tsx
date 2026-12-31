@@ -15,10 +15,12 @@ export default function Draft({
   fromServices,
   compact = false,
   onNeed,
+  onClose,
 }: {
   need: string;
   fromServices: boolean;
   compact?: boolean;
+  onClose?: () => void;
   onNeed?: (value: string) => void;
 }) {
   const [draft, setDraft] = useState<Brief | null>(null);
@@ -40,7 +42,7 @@ export default function Draft({
       });
       if (!response.ok || !(await response.json()).ok) throw Error();
       setDelivery('accepted');
-      setStatus('Thanks. Your enquiry has been submitted.');
+      setStatus('');
     } catch {
       setDelivery('failed');
       setStatus('We couldn’t confirm delivery. Retry or copy your draft.');
@@ -50,6 +52,13 @@ export default function Draft({
   const origin = useRef<DOMRect | null>(null);
   const summary = useRef<HTMLHeadingElement>(null);
   const submit = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    if (delivery !== 'accepted') return;
+    const sheet = summary.current?.closest('.zSheet');
+    if (sheet) sheet.scrollTop = 0;
+    summary.current?.focus({ preventScroll: true });
+  }, [delivery]);
 
   function change(next: Brief | null) {
     setDelivery('ready');
@@ -66,7 +75,7 @@ export default function Draft({
         if (sheet) sheet.scrollTop = reviewing ? 0 : sheet.scrollHeight;
         if (reviewing) {
           const letter = summary.current?.nextElementSibling;
-          if (letter) letter.scrollTop = 0;
+          letter?.scrollTo(0, 0);
         }
         (reviewing ? summary : submit).current?.focus({ preventScroll: true });
       }
@@ -187,46 +196,84 @@ export default function Draft({
           inert={!reviewing}
           aria-labelledby={compact ? 'brief-title' : 'draft-title'}
         >
-          <h2 id={compact ? 'brief-title' : 'draft-title'} ref={summary} tabIndex={-1}>
-            {compact ? 'Your draft.' : <Reveal>Your draft.</Reveal>}
-          </h2>
-          <div className="letter">
-            <h3>{draft?.need}</h3>
-            <p>
-              {draft?.name} · {draft?.email}
-            </p>
-            <p>{draft?.brief}</p>
-          </div>
-          <div className="draft-actions">
-            {enabled && delivery !== 'accepted' ? (
-              <button type="button" className="pill" onClick={send} disabled={delivery === 'pending'}>
-                {delivery === 'pending' ? 'Sending…' : delivery === 'failed' ? 'Retry' : 'Send enquiry'}
-              </button>
-            ) : (
-              <button className="pill" type="button" onClick={copy}>
-                Copy enquiry
-              </button>
-            )}
-            {delivery === 'failed' && (
-              <button type="button" className="line" onClick={copy}>
-                Copy
-              </button>
-            )}
-            <button
-              type="button"
-              className="line"
-              disabled={delivery === 'pending'}
-              onClick={() => change(null)}
-            >
-              Edit draft
-            </button>
-          </div>
-          <p role="status">
-            {status ||
-              (enabled
-                ? 'Send your details to Zill Studios via Resend for a reply.'
-                : 'Draft only. Nothing is sent.')}
-          </p>
+          {delivery === 'accepted' ? (
+            <div className="enquirySent">
+              <svg aria-hidden="true" width="68" height="68" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="32" fill="#c6e4f8" />
+                <path
+                  d="M18 32l9 9 19-20"
+                  fill="none"
+                  stroke="#071d37"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength="1"
+                />
+              </svg>
+              <h2 id={compact ? 'brief-title' : 'draft-title'} ref={summary} tabIndex={-1}>
+                Enquiry sent.
+              </h2>
+              <p>
+                Thanks for reaching out. We’ll reply to <strong>{draft?.email}</strong>.
+              </p>
+              {onClose ? (
+                <button type="button" className="pill" onClick={onClose}>
+                  Done
+                </button>
+              ) : (
+                <Link href="/" className="pill">
+                  Back home
+                </Link>
+              )}
+            </div>
+          ) : (
+            <>
+              <h2 id={compact ? 'brief-title' : 'draft-title'} ref={summary} tabIndex={-1}>
+                {compact ? 'Your draft.' : <Reveal>Your draft.</Reveal>}
+              </h2>
+              <div className="letter">
+                <h3>{draft?.need}</h3>
+                <p>
+                  {draft?.name} · {draft?.email}
+                </p>
+                <p>{draft?.brief}</p>
+              </div>
+              <div className="draft-actions">
+                {enabled ? (
+                  <button type="button" className="pill" onClick={send} disabled={delivery === 'pending'}>
+                    {delivery === 'pending'
+                      ? 'Sending…'
+                      : delivery === 'failed'
+                        ? 'Retry'
+                        : 'Send enquiry'}
+                  </button>
+                ) : (
+                  <button className="pill" type="button" onClick={copy}>
+                    Copy enquiry
+                  </button>
+                )}
+                {delivery === 'failed' && (
+                  <button type="button" className="line" onClick={copy}>
+                    Copy
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="line"
+                  disabled={delivery === 'pending'}
+                  onClick={() => change(null)}
+                >
+                  Edit draft
+                </button>
+              </div>
+              <p role="status">
+                {status ||
+                  (enabled
+                    ? 'Send your details to Zill Studios via Resend for a reply.'
+                    : 'Draft only. Nothing is sent.')}
+              </p>
+            </>
+          )}
         </section>
       )}
     </div>

@@ -171,7 +171,7 @@ export default function ProjectMenu() {
             ×
           </button>
         </div>
-        <Draft compact need={need} onNeed={setNeed} fromServices={!!need} />
+        <Draft compact onClose={close} need={need} onNeed={setNeed} fromServices={!!need} />
       </section>
     </dialog>
   );

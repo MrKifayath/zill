@@ -245,7 +245,7 @@
   animation: lift-line 750ms var(--lift) 345ms backwards;
 }
 .desk[data-review='false'] .compose > :not(h1),
-.summary > :not(h2) {
+.summary > :not(h2, .enquirySent) {
   animation: expand 600ms var(--lift) calc(465ms + var(--beat, 0ms)) backwards;
 }
 .desk .draft-actions {
@@ -323,4 +323,59 @@ html[data-reduced-motion] {
 }
 [data-reduced-motion] .compose label::after {
   background: var(--accent);
+}
+
+.enquirySent {
+  grid-row: 1 / -1;
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
+  padding-block: 8px;
+}
+.enquirySent p {
+  max-width: min(32ch, 100%);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.enquirySent strong {
+  font-weight: 600;
+}
+.zSummary .enquirySent p {
+  color: #bdc8d5;
+}
+.zSummary .enquirySent strong {
+  color: #eef5ff;
+}
+.desk:has(.enquirySent) .plane {
+  visibility: hidden;
+}
+.desk .enquirySent .pill {
+  animation: none;
+  width: max-content;
+}
+.enquirySent .pill {
+  margin-top: 12px;
+  min-width: 116px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enquirySent {
+    animation: confirm-enquiry 0.45s var(--zcurve);
+  }
+  .enquirySent path {
+    stroke-dasharray: 1;
+    animation: draw-check 0.48s 0.12s var(--zcurve) backwards;
+  }
+}
+@keyframes confirm-enquiry {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
 }

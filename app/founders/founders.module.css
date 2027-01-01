@@ -47,3 +47,25 @@
 @media(prefers-reduced-motion:reduce) {
   .intro,.people article { animation: none; }
 }
+.back {
+  align-self: start;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 17px;
+  min-height: 42px;
+  color: #071d37;
+  background: #fff;
+  border: 1px solid #071d371f;
+  border-radius: 30px;
+  font: 550 15px/1 Onest, sans-serif;
+  letter-spacing: -.035em;
+  transition: background .4s, color .4s;
+}
+.back span {
+  font-size: 19px;
+  transition: transform .5s var(--zcurve);
+}
+.back:is(:hover,:focus-visible) { background: #071d37; color: white; }
+.back:is(:hover,:focus-visible) span { transform: translateX(-3px); }

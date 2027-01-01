@@ -1,5 +1,6 @@
 'use client';
 
+import StudioLink from "../founders/StudioLink";
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motionPreference } from '../motionPreference';
 import { mountReed } from './optics';
@@ -204,10 +205,10 @@ export function Studio() {
           </h2>
         </div>
         <div className="zBoard">
-          <a className="zPeople" href="/founders">
+          <StudioLink className="zPeople">
             <span>Founders</span>
             <i aria-hidden="true">↗</i>
-          </a>
+          </StudioLink>
           <div className="zNote">
             <p>
               Zill Studios is based in India. We design and build with teams around the world.

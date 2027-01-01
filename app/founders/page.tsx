@@ -1,3 +1,4 @@
+import StudioLink from "./StudioLink";
 import { pageMetadata } from '../seo';
 import shared from '../privacy/privacy.module.css';
 import styles from './founders.module.css';
@@ -15,13 +16,12 @@ export default function Founders() {
       <div className={shared.mast} data-founders-mast="">
         <nav aria-label="Studio">
           <a href="/" className="zMark" aria-label="Zill Studios home" />
-          <a href="/#studio">← Back to Studio</a>
         </nav>
-        <h1>Founders.</h1>
+        <h1 tabIndex={-1}>Founders.</h1>
       </div>
       <section className={styles.people} aria-label="Meet the founders">
         <div className={styles.intro}>
-          <h2>Behind Zill</h2>
+          <StudioLink back className={styles.back}><span aria-hidden>←</span>Back to Studio</StudioLink>
           <p>
             We started Zill Studios in India because we wanted to design and build together.
             We test ideas in the browser early, while there’s still room to change them.

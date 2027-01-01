@@ -14,3 +14,5 @@ scripts/
 private/previews/*.webp
 private/previews/*.png
 private/previews/*.jpg
+
+zill-preview/

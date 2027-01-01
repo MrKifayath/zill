@@ -4,7 +4,7 @@ import styles from './privacy.module.css';
 export const metadata = pageMetadata(
   '/privacy',
   'Privacy policy — Zill Studios',
-  'How Zill Studios handles website visits, project enquiries and requests about your personal information.',
+  'How Zill Studios handles website visits, private design previews, project enquiries and privacy requests.',
 );
 
 export default function Privacy() {
@@ -19,16 +19,16 @@ export default function Privacy() {
       </div>
       <div className={styles.body}>
         <aside>
-          Last updated <time dateTime="2026-12-31">31 December 2026</time>
+          Last updated <time dateTime="2027-01-01">1 January 2027</time>
         </aside>
         <article>
           <p>
-            Zill Studios runs zill.website. This policy explains what happens when you visit the site or
-            send us a message.
+            Zill Studios runs zill.website and preview.zill.website. This policy explains how we handle
+            your information when you visit our site, review a private design or send us a message.
           </p>
           <h2>When you visit</h2>
           <p>
-            Vercel hosts the site and processes technical information such as your IP address, browser,
+            Vercel hosts our main website and processes technical information such as your IP address, browser,
             requested page and time of access. This helps deliver pages, diagnose errors and block abuse.
             Our contact form also uses your IP address to limit repeated submissions.
           </p>
@@ -46,6 +46,25 @@ export default function Privacy() {
             site fully usable.
           </p>
           <div id="analytics-controls" />
+          <h2 id="previews">Private design previews</h2>
+          <p>
+            If we invite you to preview.zill.website, we check the username and password we issued
+            to you. We use your IP address to limit repeated sign-in attempts.{' '}
+            <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> hosts the preview and
+            may keep technical logs, including IP addresses, requested pages and access times, to
+            deliver and protect the service.
+          </p>
+          <p>
+            A secure cookie keeps you signed in for up to four hours. Signing out clears it.
+            Your browser also uses temporary tab storage to remember the preview state, appearance
+            and any sample stories you save. Close the tab after signing out on a shared device.
+            We don’t run Microsoft Clarity or record sessions on the preview site.
+          </p>
+          <p>
+            Access ends automatically when your invitation expires. We remove the hosted preview
+            separately after the review period. Expiry doesn’t erase copies already saved to a
+            device. Reply to your invitation if you need more time or want us to remove a preview early.
+          </p>
           <h2>When you get in touch</h2>
           <p>
             Reviewing a draft keeps the message in your browser. When you choose to send it, we receive
@@ -57,7 +76,7 @@ export default function Privacy() {
           <p>
             We use <a href="https://vercel.com/legal/privacy-notice">Vercel</a> to run the site and{' '}
             <a href="https://resend.com/legal/privacy-policy">Resend</a> to deliver your message to our
-            email inbox. These providers and our email provider may process data outside your country. We
+            email inbox. These providers, Cloudflare and our email provider may process data outside your country. We
             don’t sell your information or add you to a mailing list when you enquire.
           </p>
           <h2>How long we keep it</h2>

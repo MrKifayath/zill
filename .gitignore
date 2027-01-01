@@ -26,3 +26,5 @@ next-env.d.ts
 !/private/previews/
 /private/previews/*
 !/private/previews/*.bin
+
+/zill-preview/

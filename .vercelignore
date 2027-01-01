@@ -2,7 +2,8 @@ Zill-Archive/
 brand/
 review/
 .study/
-spin-cycle/
+# Exclude the source project only. The gallery uses public/art/spin-cycle/.
+/spin-cycle/
 spin-cycle-studio/
 crumb-and-co/
 .env*

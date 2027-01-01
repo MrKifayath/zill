@@ -231,6 +231,14 @@ try {
   );
   await page.setViewportSize({ width: 1280, height: 800 });
   console.log('KORR cover, step details and responsive Crumb & Co. gallery passed.');
+  await page.goto(base + '/work/spin-cycle');
+  for (const label of ['Embroidered jacket', 'Identity detail', 'Booking experience']) {
+    const thumbnail = page.getByRole('button', { name: 'Show ' + label, exact: true });
+    await thumbnail.locator('img').evaluate((img) => img.decode());
+    await thumbnail.click();
+    await page.locator(`#gallery [data-current=true] img[alt="${label}"]`).evaluate((img) => img.decode());
+  }
+  console.log('Spin Cycle gallery and thumbnails decoded successfully.');
   await page.goto(base + '/work/casa-sole');
   assert.equal(await page.locator('video').count(), 0);
   assert.equal(await page.locator('#homes').count(), 1);

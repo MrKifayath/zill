@@ -1,0 +1,40 @@
+main [data-founders-mast] {
+  background: linear-gradient(105deg, #04172a99 15%, transparent 78%),
+    linear-gradient(#01172cac, transparent 46%, #03152980),
+    #13273b url('/zill/media/atelier.webp') 50% 43% / cover;
+}
+[data-founders-mast] nav a:last-child {
+  transition: transform .5s var(--zcurve);
+}
+[data-founders-mast] nav a:last-child:hover { transform: translateX(-4px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .zPeople, [data-founders-mast] {
+    view-transition-name: atelier;
+  }
+  ::view-transition-group(atelier) {
+    animation-duration: .9s;
+    animation-timing-function: cubic-bezier(.65,0,.15,1);
+    overflow: clip;
+  }
+  /* Re-crop the original image between snapshots as the frame changes shape. */
+  ::view-transition-image-pair(atelier) {
+    background: #13273b url('/zill/media/atelier.webp') 50% 43% / cover;
+    overflow: hidden;
+    animation: atelier-corners .9s cubic-bezier(.65,0,.15,1) both;
+  }
+  html:has(.zPeople)::view-transition-image-pair(atelier) { animation-direction: reverse; }
+  @keyframes atelier-corners {
+    from { border-radius: clamp(12px, 1.16vw, 23px); }
+    to { border-radius: 0; }
+  }
+  ::view-transition { background: #eef2f7; }
+  ::view-transition-old(atelier) { animation: atelier-out .24s ease-in both; }
+  ::view-transition-new(atelier) { animation: atelier-in .38s .52s ease-out both; }
+  ::view-transition-old(root) { animation-duration: .38s; }
+  ::view-transition-new(root) { animation: atelier-in .45s .45s ease-out both; }
+  @keyframes atelier-out { to { opacity: 0; } }
+  @keyframes atelier-in { from { opacity: 0; } }
+}

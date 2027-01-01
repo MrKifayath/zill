@@ -1,4 +1,5 @@
 import './zill/first-paint.css';
+import './founders/travel.css';
 import Dock from './zill/Dock';
 import Opening from './zill/Opening';
 import { Exposure, Studio, Contact } from './zill/Sections';
@@ -15,6 +16,7 @@ const studio = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Zill Studios',
+  founder: ['Kifayatullah', 'Snehal'].map((name) => ({ '@type': 'Person', name })),
   url: origin + '/',
   logo: origin + '/zill/mark.svg',
   address: { '@type': 'PostalAddress', addressCountry: 'IN' },

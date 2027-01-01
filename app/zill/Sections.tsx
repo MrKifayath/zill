@@ -204,7 +204,10 @@ export function Studio() {
           </h2>
         </div>
         <div className="zBoard">
-          <div className="zPeople" aria-hidden="true" />
+          <a className="zPeople" href="/founders">
+            <span>Founders</span>
+            <i aria-hidden="true">↗</i>
+          </a>
           <div className="zNote">
             <p>
               Zill Studios is based in India. We design and build with teams around the world.
